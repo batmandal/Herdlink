@@ -176,7 +176,7 @@ body.grid .top{opacity:0;pointer-events:none}
 .tag .m{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .tag.warn{background:var(--warn-bg)} .tag.warn .m{color:var(--warn)}
 .tag.alarm{background:var(--alarm-bg)} .tag.alarm .m{color:var(--alarm)}
-.tag.off .m{color:var(--off);font-weight:600}
+.tag.off .m{display:none}
 .tag.sel{outline-color:var(--forest)}
 .tag.alarm .dot{animation:blink 1.1s steps(2,start) infinite}
 @keyframes blink{to{visibility:hidden}}
@@ -530,6 +530,21 @@ body.panel-open .srch{opacity:0;pointer-events:none}
 @media (max-width:1100px){ .ggrid{grid-template-columns:repeat(2,minmax(0,1fr))} .b-gps{grid-column:span 2} }
 @media (max-width:720px){ .ggrid{grid-template-columns:minmax(0,1fr);margin:12px 10px 0;grid-auto-rows:auto} .b-water{grid-row:auto} .b-camera,.b-gps{grid-column:auto} .art{min-height:170px} .b-water .art svg{width:min(140px,50%) !important} }
 @media (prefers-reduced-motion:reduce){ .pulse .run,.ggrid .pnl.alarm{animation:none} }
+/* Самбар grows with the active modules: one module = its own page, 2+ = only the active cards */
+body .gridview .ggrid.few{grid-template-areas:none;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(0,1fr)}
+body .gridview .ggrid.few>.pnl{grid-area:auto}
+body .gridview .ggrid[hidden],body .gridview .gsolo[hidden],body .gridview .ggrid>.pnl[hidden]{display:none}
+body .gridview .gsolo{flex:1;min-height:0;margin:14px 28px 0;border-radius:18px;overflow:hidden;background:var(--g-panel);border:1px solid var(--g-line)}
+body .gridview .gsolo iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+.ggrid .gadd{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow:auto;padding:18px 20px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--g-ink) 28%,transparent);color:var(--g-ink)}
+.ggrid .gadd h3{margin:0;font-size:16px;font-weight:700}
+.ggrid .gadd p{margin:0;color:var(--g-ink2);font-size:13px;line-height:1.4}
+.ggrid .gadd .chips{display:flex;flex-wrap:wrap;gap:8px}
+.ggrid .gadd button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--g-line);background:var(--g-panel);color:var(--g-ink);font:inherit;font-weight:600;font-size:13.5px;cursor:pointer;transition:border-color .15s,transform .15s}
+.ggrid .gadd button:hover{border-color:var(--g-ink2);transform:translateY(-1px)}
+.ggrid .gadd button:focus-visible{outline:3px solid var(--g-ink);outline-offset:2px}
+#modtabs button.off{opacity:.55}
+@media (max-width:720px){ body .gridview .ggrid.few{grid-template-columns:repeat(var(--colsm,2),minmax(0,1fr))} body .gridview .gsolo{margin:8px 10px 0;border-radius:14px} }
 
 .gates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
 .gt{border:1px solid var(--g-line);background:color-mix(in srgb,var(--g-panel) 70%,var(--g-bg));border-radius:14px;padding:12px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--g-ink);font:inherit;font-size:14px;font-weight:700;transition:transform .2s,border-color .2s}
@@ -710,7 +725,6 @@ body.mainenter .brand>*,body.mainenter .weather,body.mainenter .srch{animation:h
 .sres>*:nth-child(2){animation-delay:35ms} .sres>*:nth-child(3){animation-delay:70ms} .sres>*:nth-child(4){animation-delay:105ms} .sres>*:nth-child(5){animation-delay:140ms} .sres>*:nth-child(n+6){animation-delay:175ms}
 /* theme switch: the new theme grows as a circle from the button (View Transitions) */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-.hl-confetti{position:fixed;inset:0;z-index:45;pointer-events:none}
 /* phone: the rail becomes a bottom bar with the main destinations; modules stay on the cards */
 @media (max-width:720px){
   :root{--rail-w:0px}
@@ -1318,6 +1332,7 @@ body .gridview .galerts{margin-top:4px}
   </header>
   <div class="alerts galerts" id="galerts"></div>
   <div class="ggrid" id="ggrid"></div>
+  <div class="gsolo" id="gsolo" hidden><iframe id="gsoloF" title="Модулийн хуудас"></iframe></div>
 </section>
 <button class="nav-arrow next" id="toGrid" aria-label="Бүх модулийг картаар харах"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3.5 13.5 10 7 16.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button class="nav-arrow prev" id="toMain" aria-label="Нэгдсэн харагдац руу буцах"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3.5 6.5 10 13 16.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -1452,6 +1467,11 @@ const STATUS_DOT = {ok:'var(--ok)', warn:'var(--warn)', alarm:'var(--alarm)', of
 /* ---------- live state: everything below reads from here ---------- */
 const ST = {waterLevel:0.72, waterTemp:4.2, hayTotalDays:40, fenceFault:false, wolf:false, hayDays:18, since:{}, ack:{}};
 MODULES.forEach(m=>{ m.base=m.status; m.baseMetric=m.metric; });
+/* demo starts with only the base module (registry) active; every other module is unlocked from the 3D land, the rail or the Самбар */
+const START_ON=['registry'];
+ST.on={}; START_ON.forEach(id=>ST.on[id]=true);
+const isMod=id=>MODULES.some(m=>m.id===id), isOn=id=>!!ST.on[id];
+MODULES.forEach(m=>{ if(!isOn(m.id)){ m.status='off'; m.metric='Идэвхжүүлээгүй'; } });
 function hhmm(d){ return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 /* thresholds are user settings; numbers are turned into plain words before they reach the screen */
 const TH={wWarn:35,wAlarm:12,hWarn:8,hAlarm:4,fMin:4,tMin:-15};
@@ -1465,6 +1485,7 @@ const FENCE_PLACE='Урд хашаа, худгийн ард';
 function stormHours(){ const d=new Date(), t=new Date(d); t.setDate(d.getDate()+1); t.setHours(14,0,0,0); return Math.max(0,Math.round((t-d)/3600e3)); }
 const offAgo=()=>ST.offSince?Math.max(1,Math.round((Date.now()-ST.offSince)/60000)):0;
 function evalModule(id){
+  if(!isOn(id)) return {s:'off',m:'Идэвхжүүлээгүй'};
   switch(id){
     case 'water': { const pct=Math.round(ST.waterLevel*100), m3=(ST.waterLevel*20).toFixed(1);
       if(pct<TH.wAlarm) return {s:'alarm',m:'Ус дуусч байна',pct,m3};
@@ -1472,7 +1493,7 @@ function evalModule(id){
       return {s:'ok',m:pct+'%',pct,m3}; }
     case 'fence': return ST.fenceFault?{s:'alarm',m:'Урд хашаа тасарсан'}:{s:'ok',m:'8.2 кВ'};
     case 'camera': return ST.wolf?{s:'alarm',m:'Чоно илэрлээ'}:{s:'ok',m:'3/3 бичиж байна'};
-    case 'drone': return ST.droneOn?{s:'ok',m:'Бааз дээр, 96%'}:{s:'off',m:'Идэвхжүүлээгүй'};
+    case 'drone': return {s:'ok',m:'Бааз дээр, 96%'};
     case 'feed': { const d=ST.hayDays, m=`Өвс ${d} хоног`; return d<TH.hAlarm?{s:'alarm',m}:d<TH.hWarn?{s:'warn',m}:{s:'ok',m}; }
   }
   const m=MODULES.find(x=>x.id===id); return {s:m.base,m:m.baseMetric};
@@ -2182,7 +2203,7 @@ function renderPanel(id){
   const note=document.getElementById('ackNote');
   if(a && !ST.ack[id]){ pAction.textContent='Хүлээн авлаа'; pAction.dataset.ack='1'; note.textContent='Анивчилт зогсож, гэр бүлийн бусад гишүүдэд «хүлээн авсан» гэж харагдана. Асуудал шийдэгдэх хүртэл улаан хэвээр үлдэнэ.'; }
   else { pAction.textContent=d.action; delete pAction.dataset.ack; note.textContent=''; }
-  pAction.disabled = id==='drone' && ROLE!=='owner';
+  pAction.disabled = !!mod && mod.status==='off' && ROLE!=='owner';
   pAction.dataset.id=id;
   const setSec={water:'thresh',fence:'thresh',feed:'thresh',env:'thresh',gate:'devices',camera:'devices',gps:'devices',registry:'devices'}[id];
   if(setSec) pBody.insertAdjacentHTML('beforeend',`<button class="ghost" data-settings="${setSec}">Модулийн тохиргоо</button>`);
@@ -2224,7 +2245,8 @@ function gateTipShow(btn){ const pnl=btn.closest('.pnl'), tip=pnl.querySelector(
 ggrid.addEventListener('pointerover',e=>{ const g=e.target.closest('.gseg'); if(g) gateTipShow(g); });
 ggrid.addEventListener('focusin',e=>{ const g=e.target.closest('.gseg'); if(g) gateTipShow(g); });
 ggrid.addEventListener('pointerout',e=>{ const g=e.target.closest('.gseg'); if(g&&!g.contains(e.relatedTarget)){ g.classList.remove('on'); g.closest('.pnl').querySelector('.tip2').style.opacity=0; } });
-ggrid.addEventListener('click',e=>{ if(e.target.closest('button[data-act]')){ activateDrone(); return; }
+ggrid.addEventListener('click',e=>{ const on=e.target.closest('[data-on]'); if(on){ activateModule(on.dataset.on); return; }
+  if(e.target.closest('button[data-act]')){ const p=e.target.closest('.pnl'); activateModule(p?p.dataset.id:'drone'); return; }
   const gt=e.target.closest('.gseg'); if(gt){ e.stopPropagation(); gateTipShow(gt); return; }
   const mb=e.target.closest('[data-more]'); if(mb){ const id=mb.dataset.more, el=mb.closest('.pnl'); el.classList.toggle('open'); OPEN[el.classList.contains('open')?'add':'delete'](id); mb.textContent=el.classList.contains('open')?'Графикийг нуух':'Графикийг харах'; return; } const c=e.target.closest('.pnl'); if(c) openOr(c.dataset.id,c); });
 ggrid.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const c=e.target.closest('.pnl'); if(c&&e.target===c){ e.preventDefault(); openOr(c.dataset.id,c); } } });
@@ -2405,8 +2427,24 @@ const ART={
   drone:m=>m.status!=='off'?`<div class="drone-art"><svg width="110" height="72" viewBox="0 0 70 46" fill="none" stroke="var(--g-ink)" stroke-width="2" aria-hidden="true"><rect x="26" y="18" width="18" height="10" rx="2" fill="var(--g-ink)"/><path d="M26 20 12 10M44 20l14-10M26 26 12 36M44 26l14 10"/><ellipse cx="10" cy="9" rx="9" ry="2.5"/><ellipse cx="60" cy="9" rx="9" ry="2.5"/><ellipse cx="10" cy="37" rx="9" ry="2.5"/><ellipse cx="60" cy="37" rx="9" ry="2.5"/></svg><div class="segs" style="grid-template-columns:repeat(10,1fr);max-width:180px">${Array.from({length:10},(_,k)=>`<i class="${k<9?'on':''}"></i>`).join('')}</div></div>`:`<div class="drone-art"><svg width="96" height="62" viewBox="0 0 70 46" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" aria-hidden="true"><rect x="26" y="18" width="18" height="10" rx="2"/><path d="M26 20 12 10M44 20l14-10M26 26 12 36M44 26l14 10"/><ellipse cx="10" cy="9" rx="9" ry="2.5"/><ellipse cx="60" cy="9" rx="9" ry="2.5"/><ellipse cx="10" cy="37" rx="9" ry="2.5"/><ellipse cx="60" cy="37" rx="9" ry="2.5"/></svg><button data-act="drone">Идэвхжүүлэх</button></div>`};
 const VIZ={water:vizWater,fence:vizFence,gate:vizGate,registry:vizRegistry,env:vizEnv,gps:vizGPS,feed:vizFeed,camera:vizCamera,drone:vizDrone};
 
+const gsolo=document.getElementById('gsolo'); let soloId='';
+function boardLayout(){ const on=BENTO.filter(([id])=>isOn(id)).map(([id])=>id), off=MOD_ORDER.filter(id=>!isOn(id));
+  const solo=on.length===1&&hasPage(on[0]); ggrid.hidden=solo; gsolo.hidden=!solo; gridView.classList.toggle('solo',solo);
+  if(solo){ if(document.body.classList.contains('grid')&&soloId!==on[0]){ soloId=on[0]; const f=document.getElementById('gsoloF'); f.title=MODULES.find(m=>m.id===soloId).name;
+      f.srcdoc=themeDoc(MODHTML[soloId],document.documentElement.dataset.theme==='dark'?'dark':'light',soloId); } return; }
+  if(soloId){ soloId=''; document.getElementById('gsoloF').removeAttribute('srcdoc'); }
+  let add=ggrid.querySelector('.gadd');
+  if(off.length){ if(!add){ add=document.createElement('article'); add.className='gadd'; ggrid.appendChild(add); }
+    add.innerHTML=`<h3>Модуль нэмэх</h3><p>Идэвхжүүлсэн модуль бүр энд карт болж нэмэгдэнэ.</p><div class="chips">${off.map(id=>`<button type="button" data-on="${id}">+ ${MODULES.find(m=>m.id===id).name}</button>`).join('')}</div>`; }
+  else if(add) add.remove();
+  const n=on.length+(off.length?1:0), cols=n<=3?n:n===4?2:n<=6?3:4;
+  ggrid.classList.toggle('few',!!off.length); ggrid.style.setProperty('--cols',cols); ggrid.style.setProperty('--colsm',Math.min(cols,2)); }
+function syncSoloTheme(){ if(!soloId) return; try{ const f=document.getElementById('gsoloF'), d=f.contentDocument, w=f.contentWindow; if(!d||!d.documentElement) return;
+  const md=document.documentElement.dataset.theme==='dark'?'dark':'light'; if(d.documentElement.dataset.theme===md) return;
+  d.documentElement.setAttribute('data-theme',md); const st=d.getElementById('hl-theme'); if(st) st.textContent=thCSS(md); w.dispatchEvent(new w.Event('hl-theme')); }catch(_){} }
 function renderPanels(){
-  BENTO.forEach(([id,cls])=>{ const m=MODULES.find(x=>x.id===id), el=ggrid.querySelector(`.pnl[data-id="${id}"]`); if(!el) return;
+  boardLayout();
+  BENTO.forEach(([id,cls])=>{ const m=MODULES.find(x=>x.id===id), el=ggrid.querySelector(`.pnl[data-id="${id}"]`); if(!el) return; el.hidden=!isOn(id);
     el.className=`pnl gcard ${m.status} ${cls}${selected===id?' sel':''}`;
     let ln=LINE[id](m); if(ST.offline&&id!=='drone') ln+=`, ${offAgo()} мин өмнөх`;
     el.setAttribute('aria-label',`${m.name}: ${ln}. ${STATUS_TEXT[m.status]}. Дэлгэрэнгүй, тохиргоо`);
@@ -2513,9 +2551,21 @@ function refresh(){
   // a new alarm takes the user straight to its detail
   renderNext(); renderNet();
 }
-function activateDrone(){ if(ROLE!=='owner') return; confirmBox({title:'Дрон модулийг идэвхжүүлэх үү?',lead:'Бэлчээр, сүргийг агаараас шалгана.',
+const MOD_PLAN={water:['₮19,000','Түвшний мэдрэгч, насосны удирдлага'],fence:['₮25,000','Энергизатор, хүчдэлийн мэдрэгч'],gate:['₮15,000','Хаалганы мотор, RFID уншигч'],
+  camera:['₮35,000','IP камер'],env:['₮19,000','Хэм, чийг, хийн мэдрэгч'],feed:['₮15,000','Жингийн тавцан, агуулахын мэдрэгч'],drone:['₮29,000','Дрон ба буух талбай'],gps:['₮29,000','GPS хүзүүвч']};
+function modEl(id){ const el=document.querySelector(mode==='grid'?`.pnl[data-id="${id}"]`:`.tag[data-id="${id}"]`); return el&&el.getBoundingClientRect().width?el:null; }
+function activateModule(id){ const m=MODULES.find(x=>x.id===id); if(!m||isOn(id)) return;
+  if(ROLE!=='owner'){ showToast('Модулийг зөвхөн эзэн идэвхжүүлнэ'); return; }
+  const p=MOD_PLAN[id]||['—','—'];
+  confirmBox({title:`${m.name} модулийг идэвхжүүлэх үү?`,lead:'Идэвхжүүлсний дараа модулийн хуудас нээгдэж, Самбарт нэмэгдэнэ.',
+    rows:[['Сарын төлбөр',`${p[0]} (жишээ үнэ), дараагийн нэхэмжлэлд нэмэгдэнэ`],['Шаардлагатай',`${p[1]}, тусдаа худалдаж авна`],['Буцаах','Дараа сараас цуцалж болно']],ok:'Идэвхжүүлэх',
+    run:()=>{ if(!settingsEl.hidden) closeSettings(); if(!profileEl.hidden) closeProfile(); moduleOn(id); showToast(`${m.name} модуль идэвхжлээ`); setTimeout(()=>goModule(id,modEl(id)),REDUCED?0:750); }}); }
+function moduleOn(id){ if(isOn(id)) return; ST.on[id]=true; if(id==='drone') ST.droneOn=true;
+  const t=tiles[id]; if(t){ t.group.children[0].material=GRASS_M; t.group.children[1].material=SOIL_M; t.mats=null; t.paintKey=''; _matUse=null; } refresh(); }
+function activateDrone(){ activateModule('drone'); }
+function activateDroneOld(){ if(ROLE!=='owner') return; confirmBox({title:'Дрон модулийг идэвхжүүлэх үү?',lead:'Бэлчээр, сүргийг агаараас шалгана.',
   rows:[['Сарын төлбөр','₮29,000 (жишээ үнэ), дараагийн нэхэмжлэлд нэмэгдэнэ'],['Шаардлагатай','Дрон ба буух талбай тусдаа худалдаж авна'],['Эхлэх','Төхөөрөмж холбосны дараа'],['Буцаах','Дараа сараас цуцалж болно']],ok:'Идэвхжүүлэх',run:()=>{ droneOn(); showToast('Дрон модуль идэвхжлээ'); }}); }
-function droneOn(){ if(ST.droneOn) return; ST.droneOn=true; const t=tiles.drone; if(t){ t.group.children[0].material=GRASS_M; t.group.children[1].material=SOIL_M; t.mats=null; t.paintKey=''; _matUse=null; } refresh(); }
+function droneOn(){ moduleOn('drone'); }
 addEventListener('message',e=>{ if(e.data==='hl:drone-on') droneOn(); });
 function renderNext(){ const el=document.getElementById('nextCard'); const list=activeAlerts();
   if(ST.offline){ el.hidden=false; el.className='nextcard off'; el.innerHTML=`<small>Дараагийн алхам</small><b>Холболтыг шалгах</b><span>Starlink-ийн тэжээл, антенн дээрх цасыг шалгана уу. Өгөгдөл ${offAgo()} минутын өмнөх.</span>`; return; }
@@ -2561,7 +2611,7 @@ let modframe=document.getElementById('modframe');
 let modOpen=null, modFrom=null, modBackFocus=null, ghost=null;
 const hasPage=id=>typeof MODHTML!=='undefined'&&!!MODHTML[id];
 const EASE_MS=REDUCED?0:560;
-function openOr(id,fromEl){ if(hasPage(id)) goModule(id,fromEl); else select(id); }
+function openOr(id,fromEl){ if(isMod(id)&&!isOn(id)){ activateModule(id); return; } if(hasPage(id)) goModule(id,fromEl); else select(id); }
 function rectOf(el){ if(el&&el.getBoundingClientRect){ const r=el.getBoundingClientRect(); if(r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight) return r; }
   return {left:innerWidth/2-80,top:innerHeight/2-60,width:160,height:120}; }
 /* the module page sits right of the rail, so its clip/zoom math is offset by the rail width */
@@ -2570,7 +2620,7 @@ const railW=()=>cssPx('--rail-w'), abH=()=>cssPx('--ab-h');
 function placeCard(r,radius){ const L=railW(), T=abH(); modcard.style.clipPath=`inset(${Math.max(0,r.top-T)}px ${Math.max(0,innerWidth-r.left-r.width)}px ${Math.max(0,innerHeight-r.top-r.height)}px ${Math.max(0,r.left-L)}px round ${radius}px)`; }
 const fullRect=()=>{ const L=railW(), T=abH(); return {left:L,top:T,width:innerWidth-L,height:innerHeight-T}; };
 function renderModTabs(){ document.getElementById('modtabs').innerHTML=MOD_ORDER.map(id=>{ const m=MODULES.find(x=>x.id===id);
-  return `<button data-mod="${id}" aria-current="${id===modOpen}"><i style="background:${STATUS_DOT[m.status]}"></i>${m.name}</button>`; }).join(''); }
+  return `<button data-mod="${id}" aria-current="${id===modOpen}"${m.status==='off'?' class="off" title="Идэвхжүүлээгүй"':''}><i style="background:${STATUS_DOT[m.status]}"></i>${m.name}</button>`; }).join(''); }
 
 /* finished pages are re-skinned to the dashboard's day/night palette when they open */
 const TH_DARK=":root[data-theme=\"dark\"],:root[data-theme=\"dark\"][data-pal]{--bg:#0E1726;--surface:#131E30;--surface2:#18243A;--surface3:#1F2C45;--surface-2:#18243A;--ink:#F2F3F5;--ink2:#C3C8D2;--ink3:#A1A7B4;--fg:#F2F3F5;--muted:#A1A7B4;--faint:#868D9C;\n--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.17);--line-strong:rgba(255,255,255,.18);--pri:#E8ECF1;--on-pri:#0E1726;--pri-soft:rgba(232,236,241,.10);--link:#C9D4FF;--accent:#E8ECF1;--accent-ink:#0E1726;\n--ok:#5CC48A;--warn-ink:#F5C451;--warn-bg:#3B3320;--warn-dot:#F2B544;--warn:#F2B544;--danger-ink:#FF8A7E;--danger-bg:#3E2326;--danger-dot:#FF6B5E;--danger:#FF6B5E;--off:#858E9A;\n--p1:#FF6B5E;--p2:#F08A3A;--p3:#F2B544;--p1-bg:#3E2326;--p2-bg:#3A2717;--p3-bg:#3B3320;\n--map:#101B2C;--map-grid:rgba(255,255,255,.045);--map-land:#152135;--river:#2B3B55;--wire:#8D96A8;--pulse:#9DB7FF;--pulse-glow:rgba(157,183,255,.22);--dead:#333847;\n--stage-top:#101B2C;--stage-bot:#0E1726;--ground:#18243A;--shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.45);\n--f-ui:\"Golos Text\",system-ui,sans-serif;--f-h:\"Golos Text\",system-ui,sans-serif;--font-ui:\"Golos Text\",system-ui,sans-serif;--font-head:\"Golos Text\",system-ui,sans-serif;color-scheme:dark}\nhtml[data-theme=\"dark\"] body{background:#0E1726}", TH_LIGHT=":root[data-theme=\"light\"],:root[data-theme=\"light\"][data-pal]{--bg:#F2EDE5;--surface:#FBF8F3;--surface2:#F5F0E8;--surface3:#E9E1D4;--surface-2:#F5F0E8;--ink:#2A231C;--ink2:#4F4439;--ink3:#6E6152;--fg:#2A231C;--muted:#5B4F43;--faint:#6E6152;\n--line:#E0D6C8;--line2:#CBBDA9;--line-strong:#B9AA96;--pri:#1F5A43;--on-pri:#FBF8F3;--pri-soft:#E3ECE4;--link:#1F5A43;--accent:#1F5A43;--accent-ink:#FBF8F3;\n--ok:#3A6E1F;--warn-ink:#8A4A00;--warn-bg:#FBEFD6;--warn-dot:#C77700;--warn:#B26800;--danger-ink:#A8261B;--danger-bg:#FBE9E5;--danger-dot:#BF3324;--danger:#BF3324;--off:#8A7C6B;\n--p1:#A8261B;--p2:#B4530A;--p3:#8A4A00;--p1-bg:#FBE9E5;--p2-bg:#FDEEDC;--p3-bg:#FBEFD6;\n--map:#F3EEE6;--map-grid:rgba(42,35,28,.05);--map-land:#E9E1D4;--river:#A9C3CC;--wire:#5B4F43;--pulse:#1F5A43;--pulse-glow:rgba(31,90,67,.2);--dead:#C2B4A2;\n--stage-top:#EFE8DD;--stage-bot:#F8F4EE;--ground:#E5DBCC;--shadow:0 1px 2px rgba(42,35,28,.06),0 8px 24px rgba(42,35,28,.07);\n--f-ui:\"Golos Text\",system-ui,sans-serif;--f-h:\"Golos Text\",system-ui,sans-serif;--font-ui:\"Golos Text\",system-ui,sans-serif;--font-head:\"Golos Text\",system-ui,sans-serif;color-scheme:light}\nhtml[data-theme=\"light\"] body{background:#F2EDE5}", TH_COMMON=".hnav,.top .devsw .seg,.sbar2,.selc,.logc{background:var(--surface)!important;border-color:var(--line)!important}\n.trow .gtabs button[aria-pressed=\"true\"]{background:var(--pri)!important;border-color:var(--pri)!important;color:var(--on-pri)!important;box-shadow:none!important}\n.wv svg{stroke:var(--ink2)!important}\n.sbar2 .rng.acc::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--pri) 0 var(--p,50%),var(--surface3) var(--p,50%) 100%)!important}\n.sbar2 .rng.acc::-webkit-slider-thumb{background:var(--surface)!important;border-color:var(--pri)!important;box-shadow:0 1px 4px rgba(0,0,0,.35)!important}\n.gsq{background:var(--surface3)!important;border-color:var(--line2)!important;color:var(--ink)!important}\n.gsq svg{stroke:var(--ink)!important}\nhtml[data-ui=\"dusk\"] body{background:var(--bg)!important}\nhtml[data-ui=\"dusk\"] #app{background:var(--bg)!important;border-color:var(--line)!important}\nhtml[data-ui=\"dusk\"] .top{background:var(--bg)!important;border-bottom-color:var(--line)!important}\nhtml[data-ui=\"dusk\"] .brand{color:var(--ink)!important}\nhtml[data-ui=\"dusk\"] .stage{background:radial-gradient(ellipse 75% 65% at 50% 52%,var(--surface3) 0%,var(--surface) 58%,var(--bg) 100%)!important}\nhtml[data-ui=\"dusk\"] .zlab{background:var(--surface)!important;border-color:var(--line2)!important;color:var(--ink)!important}\n.sbar2 .btn,html[data-ui=\"dusk\"] .btn{background:var(--surface2)!important;border-color:var(--line2)!important;color:var(--ink)!important}\nhtml[data-ui=\"dusk\"] .btn.primary{background:var(--pri)!important;border-color:var(--pri)!important;color:var(--on-pri)!important}\n.hnav a{color:var(--ink3)!important} .hnav a:hover{color:var(--ink)!important}\n.hnav a.on{background:var(--pri-soft)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}";
@@ -2598,9 +2648,9 @@ function onModLoad(){ if(!modOpen||!modframe.getAttribute('srcdoc')) return; mod
       if(h[0]==='#'){ e.preventDefault(); const t=h.length>1&&d.getElementById(h.slice(1)); if(t) t.scrollIntoView({behavior:'smooth'}); } },true);
     d.addEventListener('keydown',e=>{ if(e.key==='Escape') backToDash(); }); }catch(_){} }
 /* routing: #m-water etc. so the browser back gesture returns to the dashboard */
-function goModule(id,fromEl){ if(modOpen){ switchModule(id); history.replaceState(null,'','#m-'+id); return; } modFrom=fromEl||null; enterModule(id); if(location.hash!=='#m-'+id) location.hash='m-'+id; }
+function goModule(id,fromEl){ if(isMod(id)&&!isOn(id)){ activateModule(id); return; } if(modOpen){ switchModule(id); history.replaceState(null,'','#m-'+id); return; } modFrom=fromEl||null; enterModule(id); if(location.hash!=='#m-'+id) location.hash='m-'+id; }
 function backToDash(){ if(/^#m-/.test(location.hash)) history.back(); else leaveModule(); }
-addEventListener('hashchange',()=>{ const m=location.hash.match(/^#m-([a-z]+)/); if(m&&hasPage(m[1])){ if(!modOpen) enterModule(m[1]); else if(modOpen!==m[1]) switchModule(m[1]); } else if(modOpen) leaveModule(); });
+addEventListener('hashchange',()=>{ const m=location.hash.match(/^#m-([a-z]+)/); if(m&&hasPage(m[1])&&isOn(m[1])){ if(!modOpen) enterModule(m[1]); else if(modOpen!==m[1]) switchModule(m[1]); } else if(modOpen) leaveModule(); });
 function enterModule(id){ modOpen=id; modBackFocus=document.activeElement; deselect();
   const from=modFrom, r=rectOf(from), bg=from&&getComputedStyle(from).backgroundColor||getComputedStyle(document.body).backgroundColor;
   modcard.style.transition='none'; placeCard(r,from&&from.classList.contains('pnl')?20:12); modcard.style.opacity='1'; modcard.style.backgroundColor=bg;
@@ -2624,7 +2674,7 @@ const closeModule=backToDash, openModule=goModule;
 document.getElementById('modBack').addEventListener('click',backToDash);
 document.getElementById('modtabs').addEventListener('click',e=>{ const b=e.target.closest('[data-mod]'); if(b) goModule(b.dataset.mod); });
 addEventListener('resize',()=>{ if(modOpen){ modcard.style.transition='none'; placeCard(fullRect(),0); void modcard.offsetWidth; modcard.style.transition=''; } });
-setTimeout(()=>{ const m=location.hash.match(/^#m-([a-z]+)/); if(m&&hasPage(m[1])) enterModule(m[1]); },400);
+setTimeout(()=>{ const m=location.hash.match(/^#m-([a-z]+)/); if(m&&hasPage(m[1])&&isOn(m[1])) enterModule(m[1]); else if(m) history.replaceState(null,'',location.pathname+location.search); },400);
 function openSettings(sec){ setCur=sec||'notif'; setBack=document.activeElement; settingsEl.hidden=false; renderSettings(); snav.querySelector('[aria-current="true"]').focus({focusVisible:false}); }
 function closeSettings(){ settingsEl.hidden=true; if(setBack&&setBack.focus) setBack.focus(); }
 document.getElementById('setBack').addEventListener('click',closeSettings);
@@ -2653,7 +2703,7 @@ function renderSettings(){ const own=ROLE==='owner', dis=own?'':'disabled';
     <div class="sgroup">${THDEF.map(([k,n,a,b,u,h])=>`<div class="srow"><div class="t"><b>${n}</b><small data-hint="${k}">${h(TH[k])}</small></div><div class="rng"><input type="range" min="${a}" max="${b}" value="${TH[k]}" data-th="${k}" ${dis} aria-label="${n}"><span class="rngv" data-v="${k}">${String(TH[k]).replace('-','−')}${u}</span></div></div>`).join('')}</div>`,
   plan:()=>`<h3>Багц ба төлбөр</h3><p class="d">Үнэ нь жишээ. Төлбөрийг QPay-ээр сар бүр төлнө.</p>
     <div class="sgroup"><div class="srow"><div class="t"><b>Үндсэн: Малын бүртгэл ба AI туслах</b><small>Бүх багцад орно</small></div><span class="pill">Идэвхтэй</span></div>
-      ${[['Усны сав',1],['Цахилгаан хашаа',1],['Хаалга',1],['Камер',1],['Хашааны орчин',1],['Малын байршил (GPS)',1],['Тэжээлийн нөөц',1],['Дрон',0]].map(([n,a])=>`<div class="srow"><div class="t"><b>${n}</b><small>${a?'Идэвхтэй':'₮29,000 / сар'}</small></div>${a?'<span class="pill">Идэвхтэй</span>':`<button class="sbtn pri" data-act="drone" ${dis}>Идэвхжүүлэх</button>`}</div>`).join('')}</div>
+      ${MOD_ORDER.filter(id=>id!=='registry').map(id=>{ const n=MODULES.find(m=>m.id===id).name, a=isOn(id); return `<div class="srow"><div class="t"><b>${n}</b><small>${a?'Идэвхтэй':(MOD_PLAN[id]||['—'])[0]+' / сар'}</small></div>${a?'<span class="pill">Идэвхтэй</span>':`<button class="sbtn pri" data-act="on:${id}" ${dis}>Идэвхжүүлэх</button>`}</div>`; }).join('')}</div>
     <div class="sgroup"><div class="srow"><div class="t"><b>Дараагийн нэхэмжлэл</b><small>11-р сарын 1, ₮189,000 (жишээ)</small></div><button class="sbtn" data-act="invoice">Нэхэмжлэл харах</button></div></div>`,
   display:()=>`<h3>Харагдац</h3><p class="d">Нарны гэрэлд ч, шөнө ч уншигдахуйц тохируулна.</p>
     <div class="sgroup"><div class="srow"><div class="t"><b>Өнгөний горим</b><small>«Цагаар» нь өвөлжөөний цагийн дагуу өдөр, шөнөө солино</small></div><select data-disp="phase" aria-label="Өнгөний горим"><option value="auto" ${phaseMode==='auto'?'selected':''}>Цагаар</option><option value="day" ${phaseMode==='day'?'selected':''}>Өдөр</option><option value="night" ${phaseMode==='night'?'selected':''}>Шөнө</option></select></div>
@@ -2677,7 +2727,7 @@ smain.addEventListener('change',e=>{ const d=e.target.closest('[data-disp]'); if
 smain.addEventListener('click',e=>{ const mv=e.target.closest('[data-move]'); const a=e.target.closest('[data-act]');
   if(mv){ const to=mv.dataset.move; confirmBox({title:`${to} руу нүүх үү?`,lead:'Идэвхтэй бууц солигдоно.',rows:[['Шилжинэ','GPS хүзүүвч, дрон, AI туслах, малын бүртгэл'],['Унтарна','Өвөлжөөний цахилгаан хашаа, хаалга, камер'],['Анхаар',`${to}ны хашааны 2 шон бүртгэгдээгүй байна`,1],['Буцаах','Хүссэн үедээ буцаж шилжиж болно']],ok:'Нүүх',run:()=>{ document.getElementById('site').textContent=`${to}`; showToast(`${to} идэвхтэй боллоо`); }}); return; }
   if(!a) return; const k=a.dataset.act;
-  if(k==='drone') activateDrone(); else showToast({invite:'Урилгын цонх нээгдэнэ',pair:'Камер нээгдэж төхөөрөмжийн QR уншуулна',invoice:'Нэхэмжлэл нээгдэнэ',logout:'Тухайн төхөөрөмжийг гаргалаа',call:'Утсаар залгана'}[k]||''); });
+  if(k==='drone') activateDrone(); else if(k.startsWith('on:')) activateModule(k.slice(3)); else showToast({invite:'Урилгын цонх нээгдэнэ',pair:'Камер нээгдэж төхөөрөмжийн QR уншуулна',invoice:'Нэхэмжлэл нээгдэнэ',logout:'Тухайн төхөөрөмжийг гаргалаа',call:'Утсаар залгана'}[k]||''); });
 function resolve(id){ if(id==='water') ST.waterLevel=0.92; if(id==='fence') ST.fenceFault=false; if(id==='camera') ST.wolf=false; if(id==='feed') ST.hayDays=18;
   refresh(); showToast('Шийдвэрлэсэн гэж тэмдэглэлээ'); }
 const demo=document.getElementById('demo'), demoBtn=document.getElementById('demoBtn');
@@ -2691,7 +2741,7 @@ function showToast(msg){ toast.textContent=msg; toast.classList.add('show'); cle
 const toast=document.getElementById('toast'); let toastT;
 pAction.addEventListener('click',()=>{ const id=pAction.dataset.id;
   if(pAction.dataset.ack){ ST.ack[id]=true; refresh(); showToast('Хүлээн авлаа. Бусад гишүүдэд мэдэгдлээ'); return; }
-  if(id==='drone'){ activateDrone(); return; }
+  if(isMod(id)&&!isOn(id)){ activateModule(id); return; }
   if(hasPage(id)){ openModule(id,pAction); return; } toast.textContent = id==='drone'?'Дрон модулийг идэвхжүүлэх хүсэлт илгээгдлээ':`«${pAction.textContent.replace(' нээх','')}» дэлгэрэнгүй хуудас энд нээгдэнэ`;
   toast.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove('show'),2600); });
 pBody.addEventListener('click',e=>{ const sg=e.target.closest('[data-settings]'); if(sg){ openSettings(sg.dataset.settings); return; }
@@ -2729,7 +2779,7 @@ let hoverId=null;
 const tipEl=document.getElementById('tip');
 function hover(e){ if(e.pointerType!=='mouse') return; const id=hitId(e); if(id!==hoverId){ hoverId=id; cv.style.cursor=id?'pointer':''; }
   const m=id&&MODULES.find(x=>x.id===id);
-  if(m){ tipEl.hidden=false; tipEl.innerHTML=`<i style="background:${STATUS_DOT[m.status]}"></i>${m.name} <b>${m.metric}</b>`; tipEl.style.transform=`translate(${e.clientX+16}px,${e.clientY+14}px)`; } else tipEl.hidden=true; }
+  if(m){ tipEl.hidden=false; tipEl.innerHTML=`<i style="background:${STATUS_DOT[m.status]}"></i>${m.name}${m.status==='off'?'':` <b>${m.metric}</b>`}`; tipEl.style.transform=`translate(${e.clientX+16}px,${e.clientY+14}px)`; } else tipEl.hidden=true; }
 cv.addEventListener('pointerleave',()=>{ hoverId=null; tipEl.hidden=true; });
 
 /* ---------- layout & loop ---------- */
@@ -2769,11 +2819,11 @@ function frame(){
   sun.rotation.z = simT*0.05;
   const anyIssue=Object.values(tiles).some(x=>x.mod.status==='alarm'||x.mod.status==='warn');
   Object.values(tiles).forEach(t=>{ const st=t.mod.status;
-    const bad=st==='alarm'||st==='warn', dimGoal=anyIssue&&!bad&&st!=='off'&&mode==='main'?1:0; /* an inactive (off) tile already looks muted */
+    const bad=st==='alarm'||st==='warn', dimGoal=st==='off'?1:anyIssue&&!bad&&mode==='main'?1:0; /* an inactive (off) tile is greyed out until it is unlocked */
     t.dim=(t.dim||0)+(dimGoal-(t.dim||0))*k; if(Math.abs(t.dim-dimGoal)<0.002) t.dim=dimGoal;
     const redGoal=st==='alarm'?0.16+0.1*Math.sin(simT*4):st==='warn'?0.08:0; t.red=(t.red||0)+(redGoal-(t.red||0))*k;
     paintTile(t,t.dim,Math.max(0,t.red));
-    if(t.label){ const lo=(1-0.55*t.dim).toFixed(2); if(t.label.style.opacity!==lo) t.label.style.opacity=lo; }
+    if(t.label){ const lo=st==='off'?'0.85':(1-0.55*t.dim).toFixed(2); if(t.label.style.opacity!==lo) t.label.style.opacity=lo; }
     const sc=st==='alarm'?1.12+0.015*Math.sin(simT*4):st==='warn'?1.06:1; t.scale=(t.scale||1)+(sc-(t.scale||1))*k; t.group.scale.setScalar(t.scale);
     const lg = Math.max(t.liftGoal, hoverId===t.mod.id?0.16:0, st==='alarm'?0.5:st==='warn'?0.28:0);
     const pulse = st==='alarm' ? 0.55+0.45*Math.sin(simT*5) : st==='warn' ? 0.8+0.2*Math.sin(simT*2.5) : 1;
@@ -2999,7 +3049,7 @@ const HISTORY=[['08:10','Хойд хаалгыг нээсэн','Дорж','ok','
 let pfEdit=false, pfBack=null;
 function renderProfile(){ const me=pfMe(), own=ROLE==='owner', dis=own?'':'disabled', alerts=activeAlerts(), nAl=alerts.filter(x=>x.m.status==='alarm').length;
   const act=MODULES.filter(m=>m.status!=='off').length, tot=SPECIES.reduce((s,x)=>s+x[1],0), si=seasonIdx();
-  const stats=[['Нийт мал',tot.toLocaleString('en-US').replace(/,/g,' '),'+12 энэ сард','up'],['Идэвхтэй модуль',`${act} / ${MODULES.length}`,MODULES.some(m=>m.status==='off')?'Дрон идэвхжүүлээгүй':'Бүгд идэвхтэй',''],
+  const stats=[['Нийт мал',tot.toLocaleString('en-US').replace(/,/g,' '),'+12 энэ сард','up'],['Идэвхтэй модуль',`${act} / ${MODULES.length}`,MODULES.some(m=>m.status==='off')?`${MODULES.length-act} идэвхжүүлээгүй`:'Бүгд идэвхтэй',''],
     ['Багийн гишүүд',String(TEAM.length),'1 малын эмч',''],['Нээлттэй дохио',String(alerts.length),alerts.length?(nAl?`${nAl} аюул`:'Анхааруулга'):'Бүгд шийдэгдсэн',alerts.length?'bad':'up']];
   const ident=pfEdit?`<div class="pf-form" data-in>
       <label>Овог, нэр<input id="pfFull" value="${me.full}" autocomplete="name"></label>
@@ -3133,7 +3183,7 @@ new MutationObserver(railSync).observe(document.getElementById('modTitle'),{chil
 new MutationObserver(railSync).observe(modwrap,{attributes:true,attributeFilter:['class']});
 addEventListener('resize',()=>{ railTip.classList.remove('on'); railSync(); });
 { const _refresh=refresh; refresh=function(){ _refresh(); railStatus(); railSync(); if(!profileEl.hidden&&!pfEdit){ const st=profileEl.scrollTop; renderProfile(); profileEl.scrollTop=st; } }; }
-{ const _applyPhase=applyPhase; applyPhase=function(){ _applyPhase(); if(railEl.firstChild) railStatus(); syncFrameTheme(); }; }
+{ const _applyPhase=applyPhase; applyPhase=function(){ _applyPhase(); if(railEl.firstChild) railStatus(); syncFrameTheme(); syncSoloTheme(); }; }
 /* an open module page follows the dashboard theme live (adapters listen for "hl-theme") */
 function syncFrameTheme(){ if(!modOpen) return; try{ const d=modframe.contentDocument, w=modframe.contentWindow; if(!d||!d.documentElement) return;
   const mode=document.documentElement.dataset.theme==='dark'?'dark':'light'; if(d.documentElement.dataset.theme===mode) return;
@@ -3186,17 +3236,6 @@ function frameEnter(d){ if(REDUCED||!d||!d.body) return;
     let L=0; try{ L=p.getTotalLength(); }catch(_){ return; } if(L<40||L>5000) return; n++;
     p.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:1100,delay:250+n*30,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'}); }); }
 
-/* a module just unlocked: confetti bursts from it */
-function confetti(x,y){ if(REDUCED) return; const c=document.createElement('canvas'); c.className='hl-confetti'; c.width=innerWidth*devicePixelRatio; c.height=innerHeight*devicePixelRatio;
-  document.body.appendChild(c); const g=c.getContext('2d'); g.scale(devicePixelRatio,devicePixelRatio);
-  const COL=['#5CC48A','#F2B544','#6AA9FF','#E5483B','#D9A23A','#E9ECF2'];
-  const P=Array.from({length:140},()=>{ const a=-Math.PI/2+(Math.random()-.5)*Math.PI*1.3, v=6+Math.random()*9;
-    return {x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:5+Math.random()*5,h:3+Math.random()*4,c:COL[Math.random()*COL.length|0]}; });
-  const t0=performance.now(); (function f(now){ const k=(now-t0)/1800; g.clearRect(0,0,innerWidth,innerHeight); g.globalAlpha=Math.max(0,1-k*k);
-    P.forEach(p=>{ p.vy+=.32; p.vx*=.985; p.vy*=.985; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.w/2,-p.h/2,p.w,p.h); g.restore(); });
-    if(k<1) requestAnimationFrame(f); else c.remove(); })(t0); }
-{ const _droneOn=droneOn; droneOn=function(){ const was=ST.droneOn; _droneOn(); if(was) return;
-  const el=document.querySelector('.pnl[data-id="drone"]')||railEl.querySelector('[data-k="drone"]'), r=el.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2); }; }
 
 refresh();
 requestAnimationFrame(frame);
