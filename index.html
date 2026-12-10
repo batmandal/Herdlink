@@ -1517,8 +1517,8 @@ body.live .dock{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .demo .dg{margin-top:6px;padding:8px 8px 2px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
 .demo .dg:first-of-type{border-top:0;margin-top:0}
 .demo label{font-size:14px;padding:7px 8px}
-.demo label .lv{flex:none;width:10px;height:10px;border-radius:50%;background:#E0A21B}
-.demo label .lv.alarm{background:#D8342A}
+.demo label .dlv{flex:none;width:10px;height:10px;border-radius:50%;background:#E0A21B}
+.demo label .dlv.alarm{background:#D8342A}
 .demo label span.t{flex:1}
 .demo .ghost{position:sticky;bottom:-10px;background:var(--surface-solid)}
 .ic5 .viz .gi{stroke:#5B6B61}
@@ -1527,6 +1527,28 @@ body.live .dock{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 /* calm home state: centred */
 .home .hcalm{text-align:center}
 .home .hcalm h1{margin:0 auto;max-width:16ch}
+/* ===== v11: phone fixes ===== */
+/* storm warning: icon-only when there is no room for the text (tap opens the weather panel) */
+@media (max-width:1100px){ .appbar .alert{display:inline-flex;flex:none;width:40px;height:40px;padding:0;justify-content:center;align-items:center;border-radius:50%} .appbar .alert span{display:none} }
+.ab-ic.msb{display:none}
+@media (max-width:720px){
+  /* live map sits beside the camera at the bottom, same height, inside the screen */
+  .lv.lvmap{top:auto!important;width:auto}
+  /* Туршилт sits above the bottom nav so its menu never runs under it */
+  .dock{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+  .demo{max-height:min(62vh,520px)}
+  /* a panel or the Туршилт menu is open: the bottom nav steps aside */
+  body.psheet .rail,body.demoopen .rail{opacity:0;pointer-events:none;transform:translate(-50%,24px)}
+  /* header: search behind an icon, no theme toggle (it is in settings) */
+  #abTheme{display:none}
+  .ab-ic.msb{display:grid}
+  body.msrch .appbar .srch{display:block!important;position:fixed;top:calc(var(--ab-h,64px) + 4px);left:10px;right:10px;max-width:none;margin:0;z-index:40;pointer-events:auto}
+  body.msrch .appbar .srch input{box-shadow:0 8px 24px rgba(10,20,15,.18)}
+  /* module page: back + full title + user only */
+  body.paged .ab-logo,body.paged .appbar .weather,body.paged .ab-ic.msb{display:none!important}
+  body.paged .ab-t{flex:1;max-width:none}
+  .appbar .ab-t h1{overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
@@ -3553,7 +3575,7 @@ function renderHome(list){ const now=hhmm(new Date()), owned=MODULES.filter(m=>i
   let head=hwrap.querySelector('.hhead,.hcalm');
   if(!list.length){ if(!hwrap.querySelector('.hcalm')) hwrap.innerHTML=`<div class="hcalm"><p class="hk">Өнөөдөр</p><h1>Бүх систем хэвийн ажиллаж байна</h1><p class="hs"></p><button class="hgo" data-land>Хяналтын самбар руу очих ${ARROW}</button></div>`;
     hwrap.querySelector('.hs').textContent=`${owned} модуль хэвийн ажиллаж байна · ${now}-д шинэчлэгдсэн`; return; }
-  if(!hwrap.querySelector('.hhead')){ hwrap.innerHTML=`<div class="hhead"><div><p class="hk"></p><h1></h1></div><button class="hgo" data-land>Dashboard ${ARROW}</button></div>`; hwrap.appendChild(istack); }
+  if(!hwrap.querySelector('.hhead')){ hwrap.innerHTML=`<div class="hhead"><div><p class="hk"></p><h1></h1></div><button class="hgo" data-land>Хяналтын самбар ${ARROW}</button></div>`; hwrap.appendChild(istack); }
   hwrap.querySelector('.hhead h1').textContent=list.length===1?'1 асуудал':`${list.length} асуудал`;
   hwrap.querySelector('.hhead .hk').textContent=`Хамгийн яаралтай нь эхэнд · ${now}`; }
 { const _rs=renderStack; renderStack=function(){ _rs(); renderHome(rankedIssues()); homeVis(); }; }
@@ -3775,13 +3797,13 @@ function aiText(){ const n=activeAlerts().length;
   document.getElementById('aiNote').textContent=n?'Асуудлуудыг хооронд нь холбож юу хийхийг зөвлөнө.':`Анхаарах зүйл алга. Ус ${Math.round(ST.waterLevel*100)}%, өвс ${ST.hayDays} хоног.`; }
 let mapBaseH=0;
 function aiUnderMap(){ if(!document.body.classList.contains('live')) return;
-  if(isNarrow()){ aiCard.style.top=''; if(mapCard.style.height){ mapCard.style.height=''; lmap&&lmap.invalidateSize(); } return; }
+  if(isNarrow()){ aiCard.style.top=''; return; }   /* phone: height follows the camera card (v11) */
   mapUnderCam(); const mr=mapCard.getBoundingClientRect(); if(!mr.height) return;
   if(!mapCard.style.height) mapBaseH=mr.height;
   const room=innerHeight-16-12-aiCard.offsetHeight-mr.top, h=Math.max(140,Math.min(mapBaseH,room)), hs=h<mapBaseH?h+'px':'';
   if(mapCard.style.height!==hs){ mapCard.style.height=hs; lmap&&lmap.invalidateSize(); }
   aiCard.style.top=(mr.top+h+12)+'px'; }
-addEventListener('resize',()=>{ mapCard.style.height=''; aiUnderMap(); }); setInterval(aiUnderMap,1500);
+addEventListener('resize',()=>{ if(!isNarrow()) mapCard.style.height=''; aiUnderMap(); }); setInterval(aiUnderMap,1500);
 { const _lv2=liveVis; liveVis=function(){ _lv2(); requestAnimationFrame(aiUnderMap); }; }
 { const _r=refresh; refresh=function(){ _r(); aiText(); }; }
 
@@ -3878,10 +3900,10 @@ istack.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) 
   if(t.dataset.do){ ST.iss[x.id]=false; refresh(); showToast(x.act[1]); } else { refresh(); showToast('Хүлээн авлаа. Бусад гишүүдэд мэдэгдлээ'); } },true);
 /* Туршилт: every module's red and yellow issues, ranked, one switch each */
 function renderDemo(){ const groups=MOD_ORDER.filter(isOn).map(id=>[id,ISS.filter(x=>x.mod===id).sort((a,b)=>(LV_N[b.lv]-LV_N[a.lv])||(b.w-a.w))]).filter(g=>g[1].length);
-  const row=x=>`<label><input type="checkbox" ${x.legacy?`data-k="${x.dk}"`:`data-iss="${x.id}"`}><i class="lv ${x.lv}" aria-label="${x.lv==='alarm'?'Аюул':'Анхааруулга'}"></i><span class="t">${x.t}</span></label>`;
+  const row=x=>`<label><input type="checkbox" ${x.legacy?`data-k="${x.dk}"`:`data-iss="${x.id}"`}><i class="dlv ${x.lv}" aria-label="${x.lv==='alarm'?'Аюул':'Анхааруулга'}"></i><span class="t">${x.t}</span></label>`;
   demo.innerHTML=`<small>Асуудал үүсгэж dashboard-ийн хариуг харах. Улаан нь аюул, шар нь анхааруулга. Модуль бүрт яаралтай нь эхэнд.</small>`+
     groups.map(([id,l])=>`<div class="dg">${MODULES.find(m=>m.id===id).name}</div>${l.map(row).join('')}`).join('')+
-    `<div class="dg">Систем</div><label><input type="checkbox" data-k="net"><i class="lv alarm"></i><span class="t">Холболт тасарсан</span></label>`+
+    `<div class="dg">Систем</div><label><input type="checkbox" data-k="net"><i class="dlv alarm"></i><span class="t">Холболт тасарсан</span></label>`+
     `<button class="ghost" id="demoReset">Бүгдийг хэвийн болгох</button>`;
   syncDemo(); }
 syncDemo=function(){ const set=(sel,v)=>{ const el=demo.querySelector(sel); if(el) el.checked=!!v; }, p=ST.waterLevel*100;
@@ -3895,6 +3917,19 @@ demo.addEventListener('click',e=>{ if(!e.target.closest('#demoReset')) return; c
   ST.waterLevel=0.72; ST.wolf=false; ST.hayDays=18; ST.fenceFault=false; ST.offline=false; ST.offSince=0; ST.iss={}; ST.issAck={}; refresh(); });
 demoBtn.addEventListener('click',()=>{ if(!demo.hidden) renderDemo(); });
 renderDemo();
+
+/* ===== v11: phone fixes ===== */
+{ const sync=()=>document.body.classList.toggle('psheet',panel.classList.contains('open'));
+  new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>document.body.classList.toggle('demoopen',!demo.hidden)).observe(demo,{attributes:true,attributeFilter:['hidden']}); }
+{ const fitMap=()=>{ if(isNarrow()&&document.body.classList.contains('live')){ const h=lcamCard.offsetHeight; if(h&&mapCard.style.height!==h+'px'){ mapCard.style.height=h+'px'; lmap&&lmap.invalidateSize(); } } };
+  const _au=aiUnderMap; aiUnderMap=function(){ _au(); fitMap(); }; addEventListener('resize',fitMap); setInterval(fitMap,1500); }
+abRight.insertAdjacentHTML('afterbegin','<button class="ab-ic msb" id="abSearch" aria-label="Мал хайх" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>');
+{ const sb=document.getElementById('abSearch'), inp=document.getElementById('sq');
+  const setS=on=>{ document.body.classList.toggle('msrch',on); sb.setAttribute('aria-expanded',String(on)); if(on) setTimeout(()=>inp.focus(),30); };
+  sb.addEventListener('click',e=>{ e.stopPropagation(); setS(!document.body.classList.contains('msrch')); });
+  document.addEventListener('click',e=>{ if(document.body.classList.contains('msrch')&&!e.target.closest('.srch')&&!e.target.closest('#abSearch')) setS(false); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape') setS(false); }); }
 
 refresh();
 requestAnimationFrame(frame);
