@@ -1318,6 +1318,178 @@ body .gridview .galerts{margin-top:4px}
   body .gridview{overflow-y:auto;display:block}
   body .gridview .ggrid{grid-template-rows:none;grid-auto-rows:200px}
 }
+/* ===== v5: owned-only modules, store, ranked issue stack ===== */
+/* problems are told by the issue cards; no extra label on the 3D land */
+#labels .tag.alarm,#labels .tag.warn{display:none!important}
+.rail .ri.mod.off,#labels .tag.off,.mlist .mrows .off,#modtabs button.off{display:none!important}
+.rail .ri[data-k="store"]{margin-top:4px}
+.rail .ri[data-k="store"] .cnt{position:absolute;top:6px;right:8px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--forest);color:var(--forest-ink);font:700 10px/16px "Golos Text",sans-serif;text-align:center}
+.gadd .chips{display:none} .gadd .gostore{margin-top:12px;border:0;border-radius:12px;padding:10px 16px;background:var(--forest);color:var(--forest-ink);font:600 14px "Golos Text",sans-serif;cursor:pointer}
+
+/* store */
+.store{position:fixed;inset:0;z-index:30;background:var(--app-bg,#F2EDE5);overflow-y:auto;padding:calc(var(--ab-h,64px) + 18px) 32px 40px calc(var(--rail-w,96px) + 20px);font-family:"Golos Text",sans-serif;color:var(--ink)}
+:root[data-theme="dark"] .store{background:#0E1622}
+.store[hidden]{display:none}
+.store .sh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto 22px}
+.store h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+.store .sh p{margin:6px 0 0;color:var(--ink-2);font-size:15px}
+.store .sx{border:1px solid var(--line);background:var(--surface-solid);color:var(--ink);border-radius:12px;padding:9px 16px;font:600 14px "Golos Text",sans-serif;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;max-width:1100px;margin:0 auto}
+.sc{position:relative;overflow:hidden;border-radius:18px;padding:22px 22px 20px;background:var(--tone);min-height:190px;display:flex;flex-direction:column;animation:scIn .5s cubic-bezier(.22,.9,.22,1) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes scIn{from{opacity:0;transform:translateY(12px)}}
+.sc .bg{position:absolute;right:-26px;bottom:-30px;width:150px;height:150px;opacity:.13;color:var(--deep)}
+.sc .bg svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.4}
+.sc .ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.65);display:grid;place-items:center;color:var(--deep);margin-bottom:14px}
+.sc .ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sc h3{margin:0;font-size:19px;font-weight:700;color:#1E3326}
+.sc p{margin:6px 0 0;font-size:14px;color:#4A5A4F;max-width:85%}
+.sc .ft{margin-top:auto;padding-top:18px;display:flex;align-items:center;gap:14px;position:relative}
+.sc .pr{font-weight:700;color:#1E3326} .sc .pr small{font-weight:500;color:#4A5A4F}
+.sc button{margin-left:auto;border:0;border-radius:12px;padding:10px 16px;background:#fff;color:var(--deep);font:700 14px "Golos Text",sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(30,51,38,.08)}
+.sc button:hover{background:#22332A;color:#fff}
+.sempty{max-width:1100px;margin:40px auto;color:var(--ink-2);font-size:16px}
+.sown{max-width:1100px;margin:28px auto 0;color:var(--ink-2);font-size:14px}
+.sown b{color:var(--ink)}
+@media (max-width:720px){ .store{padding:calc(var(--ab-h,56px) + 12px) 12px 100px} .store h2{font-size:22px} .sgrid{grid-template-columns:1fr} }
+
+/* issue stack on the 3D land */
+.istack{position:fixed;z-index:6;left:calc(50% + 40px);bottom:calc(env(safe-area-inset-bottom,0px) + 48px);transform:translateX(-50%);width:min(640px,calc(100vw - 300px));font-family:"Golos Text",sans-serif;color:#1E3326;transition:opacity .3s}
+.istack[hidden],body.grid .istack,body.setopen .istack{display:none}
+.istack .deck{position:relative;display:grid}
+.ic5{grid-area:1/1;position:relative;display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:18px;align-items:stretch;padding:20px 20px 20px 24px;border-radius:22px;
+  background:var(--lvbg);box-shadow:0 1px 2px rgba(30,51,38,.06),0 10px 30px rgba(30,51,38,.12);
+  transform-origin:50% 100%;transition:transform .45s cubic-bezier(.22,.9,.22,1),opacity .35s,filter .35s}
+.ic5.alarm{--lv:#B9281D;--lvbg:#F6DCD6}
+.ic5.warn{--lv:#A86F06;--lvbg:#F7E8C4}
+.ic5.acked{--lv:#8C948D}
+/* cards behind the first peek out underneath (layered) */
+.deck:not(.fan) .ic5:not(:first-child){pointer-events:none}
+.deck:not(.fan) .ic5:not(:first-child)>*{visibility:hidden}
+.deck:not(.fan) .ic5:nth-child(2){transform:translateY(12px) scale(.955);z-index:-1;filter:brightness(.985)}
+.deck:not(.fan) .ic5:nth-child(3){transform:translateY(24px) scale(.91);z-index:-2;filter:brightness(.97)}
+.deck:not(.fan) .ic5:nth-child(n+4){opacity:0;transform:translateY(24px) scale(.91);z-index:-3}
+.deck.fan{display:flex;flex-direction:column-reverse;gap:10px;max-height:calc(100vh - 220px);overflow-y:auto;padding:4px;scrollbar-width:none}
+.deck.fan .ic5{animation:fanIn .4s cubic-bezier(.22,.9,.22,1) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes fanIn{from{opacity:0;transform:translateY(16px)}}
+.ic5 .when{font-weight:600;font-size:14px;color:var(--lv)}
+.ic5 h3{margin:6px 0 4px;font-size:30px;line-height:1.08;font-weight:800;letter-spacing:-.015em;color:#1E3326}
+.ic5 .sub{margin:0;font-size:15px;color:#5B6A60}
+.ic5 .act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:18px}
+.ic5 .act button{border:0;background:none;padding:8px 0;font:500 15px "Golos Text",sans-serif;color:#5B6A60;cursor:pointer}
+.ic5 .act button:hover{color:#1E3326}
+.ic5 .act .pri{background:#22332A;color:#fff;font-weight:700;padding:12px 22px;border-radius:14px}
+.ic5 .act .pri:hover{background:#2F6B3F;color:#fff}
+.ic5 .act .ok{color:#2F6B3F;font-weight:600;cursor:default}
+.ic5 .viz{border:0;border-radius:16px;background:rgba(255,255,255,.62);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;cursor:pointer;font:500 13px "Golos Text",sans-serif;color:#5B6A60;transition:background .2s,transform .2s}
+.ic5 .viz:hover{background:#fff;transform:translateY(-2px)}
+.ic5 .viz svg{width:118px;height:118px;overflow:visible}
+.ic5 .viz .pulse{animation:vzP 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes vzP{50%{opacity:.35;transform:scale(1.5)}}
+.istack .more{position:absolute;right:14px;top:-34px;border:0;border-radius:999px;padding:6px 12px;background:var(--surface-solid);color:var(--ink);font:600 13px "Golos Text",sans-serif;box-shadow:0 2px 10px rgba(30,51,38,.14);cursor:pointer}
+.istack .more i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.istack .calm{display:flex;align-items:center;gap:12px;margin:0 auto;width:max-content;padding:10px 18px 10px 12px;border-radius:999px;background:var(--surface-solid);box-shadow:0 4px 18px rgba(30,51,38,.12);font-weight:600;font-size:15px;color:#1E3326}
+.istack .calm i{width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--forest) 16%,#fff);display:grid;place-items:center;color:#2F6B3F;font-style:normal;font-weight:800}
+:root[data-theme="dark"] .ic5,:root[data-theme="dark"] .istack .calm{box-shadow:0 10px 30px rgba(0,0,0,.4)}
+@media (max-width:1100px){ .istack{width:min(600px,calc(100vw - 140px))} }
+@media (max-width:720px){
+  body.v5issue .mlist{display:none} .istack .calm{display:none}
+  .istack{left:50%;width:calc(100vw - 20px);bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+  .ic5{grid-template-columns:minmax(0,1fr) 96px;gap:12px;padding:16px 14px 14px 16px}
+  .ic5 h3{font-size:22px} .ic5 .sub{font-size:14px} .ic5 .viz svg{width:76px;height:76px} .ic5 .viz span{display:none}
+  .ic5 .act{gap:2px 14px;margin-top:12px} .ic5 .act .pri{padding:10px 16px}
+}
+@media (prefers-reduced-motion:reduce){ .ic5,.sc,.deck.fan .ic5{transition:none;animation:none} .ic5 .viz .pulse{animation:none} }
+/* ===== v6: home page + land is the dashboard ===== */
+.rail .ri[data-k="grid"],.nav-arrow,#labels .tag,.mlist{display:none!important}
+.dock{z-index:9}
+.home{position:fixed;inset:0;z-index:5;overflow-y:auto;background:var(--app-bg,#F2EDE5);color:var(--ink);font-family:"Golos Text",sans-serif;
+  padding:calc(var(--ab-h,64px) + 24px) 32px 90px calc(var(--rail-w,84px) + 24px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+:root[data-theme="dark"] .home{background:#0E1622}
+.home[hidden]{display:none}
+.hwrap{width:min(680px,100%);margin:auto 0}
+.home{justify-content:flex-start!important}
+.hcalm .hk,.hhead .hk{margin:0 0 10px;font-size:14px;color:var(--ink-2)}
+.hcalm h1{margin:0;font-size:clamp(34px,5vw,56px);line-height:1.02;font-weight:800;letter-spacing:-.025em;max-width:12ch}
+.hcalm .hs{margin:16px 0 0;font-size:16px;color:var(--ink-2)}
+.hgo{display:inline-flex;align-items:center;gap:10px;margin-top:28px;border:0;border-radius:14px;padding:14px 22px;background:#22332A;color:#fff;font:700 16px "Golos Text",sans-serif;cursor:pointer}
+:root[data-theme="dark"] .hgo{background:#E4F0E5;color:#17321F}
+.hgo:hover{background:#2F6B3F;color:#fff}
+.hgo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.hgo:hover svg{transform:translateX(3px)}
+.hhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+.hhead h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.02em}
+.hhead .hgo{margin:0;padding:10px 16px;font-size:14px;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.hhead .hgo:hover{background:var(--surface-solid);color:var(--ink)}
+.home .istack[hidden]{display:block!important}
+.home .istack{position:static;transform:none;width:100%;left:auto;bottom:auto;display:flex;flex-direction:column}
+.home .istack .more{order:2}
+.home .istack .more{position:static;display:block;margin:30px auto 0;box-shadow:none;background:transparent;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.home .deck.fan{flex-direction:column;max-height:none;overflow:visible;padding:0}
+.home .hcalm,.home .hwrap>*{animation:hmIn .5s cubic-bezier(.22,.9,.22,1) both}
+@keyframes hmIn{from{opacity:0;transform:translateY(10px)}}
+@media (max-width:720px){
+  .home{padding:calc(var(--ab-h,56px) + 16px) 12px 110px;justify-content:flex-start}
+  .home .hcalm{margin-top:18vh} .hhead h1{font-size:24px}
+  .home .istack{width:100%}
+}
+/* ===== v8: crisp number labels, live camera (right) + live map (bottom) on the land ===== */
+.netbar{display:none!important}
+.numlabs{position:fixed;inset:0;pointer-events:none;z-index:3}
+.numlab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 9px 4px;border-radius:7px;background:#F3EFE6;color:#1E3326;
+  font:600 12.5px/1.2 "Golos Text",sans-serif;box-shadow:0 1px 0 rgba(30,51,38,.18),0 3px 10px rgba(10,20,15,.18);transition:opacity .2s}
+.numlab.alarm{background:#F6DCD6;color:#7E1A12} .numlab.warn{background:#F7E8C4;color:#6A4604}
+body:not(.live) .numlabs{display:none}
+.numlabs{display:none!important} /* labels under the numbers removed: the number and its plot speak for themselves */
+.lv{position:fixed;z-index:5;display:none;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--surface-solid);color:var(--ink);
+  box-shadow:0 1px 2px rgba(30,51,38,.08),0 10px 30px rgba(10,20,15,.14);font-family:"Golos Text",sans-serif}
+:root[data-theme="dark"] .lv{background:#151E2B;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+body.live .lv{display:flex}
+.lv-h{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;font-size:14px}
+.lv-h b{font-weight:700;font-size:15px} .lv-h small{color:var(--ink-2);font-size:13px}
+.lv-h .sp{flex:1}
+.lv-live{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:12px;letter-spacing:.04em;color:#B9281D}
+.lv-live i{width:7px;height:7px;border-radius:50%;background:#D8342A;animation:lvB 1.4s ease-in-out infinite}
+@keyframes lvB{50%{opacity:.25}}
+/* camera */
+.lv.lvcam{top:calc(var(--ab-h,64px) + 14px);right:16px;width:384px}
+.lv.lvcam>.lv-h{display:none}
+.lv.lvmap>.lv-h,.lv.lvmap>.lg{display:none!important}
+.cam-tabs{display:flex;gap:4px;padding:10px 10px 10px}
+.cam-tabs button{flex:1;border:0;border-radius:9px;padding:7px 4px;background:transparent;color:var(--ink-2);font:600 12.5px "Golos Text",sans-serif;cursor:pointer}
+.cam-tabs button[aria-pressed="true"]{background:var(--app-bg,#F2EDE5);color:var(--ink)}
+:root[data-theme="dark"] .cam-tabs button[aria-pressed="true"]{background:#222D3C}
+.cam-v{position:relative;margin:0 10px 10px;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#0B0F0C}
+.cam-v canvas{display:block;width:100%;height:100%;filter:saturate(.72) contrast(1.08)}
+.cam-v.ir canvas{filter:grayscale(1) brightness(1.55) contrast(1.15)}
+.cam-v::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3px)}
+.cam-o{position:absolute;inset:0;pointer-events:none;font:600 11.5px/1 "IBM Plex Mono",monospace;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.cam-o .o-tl{position:absolute;left:10px;top:10px} .cam-o .o-tr{position:absolute;right:10px;top:10px;color:#FF8A7E} .cam-o .o-bl{position:absolute;left:10px;bottom:10px;opacity:.8}
+.cam-o .det{position:absolute;right:10px;bottom:10px;background:#B9281D;padding:5px 8px;border-radius:6px;font-family:"Golos Text",sans-serif;font-size:12px;display:none}
+.cam-v.wolf .det{display:block}
+/* map */
+.lv.lvmap{right:16px;width:384px;top:calc(var(--ab-h,64px) + 312px);height:260px}
+.lv.lvmap .lv-h{position:absolute;z-index:500;left:10px;top:10px;padding:8px 12px;border-radius:12px;background:var(--surface-solid);box-shadow:0 4px 14px rgba(10,20,15,.18)}
+:root[data-theme="dark"] .lv.lvmap .lv-h{background:#151E2B}
+.lv.lvmap .lg{position:absolute;z-index:500;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}
+.lv.lvmap .lg span{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;background:rgba(20,28,24,.72);color:#fff;font-size:12.5px;font-weight:600;backdrop-filter:blur(6px)}
+.lv.lvmap .lg i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
+#lvMap{position:absolute;inset:0;background:#2A3326}
+.lv.lvmap .nomap{position:absolute;inset:0;display:grid;place-items:center;color:#C9D3CD;font-size:14px}
+.leaflet-container{font-family:"Golos Text",sans-serif}
+.leaflet-control-attribution{font-size:9.5px!important;opacity:.75}
+.lv.lvmap .leaflet-popup-content-wrapper{border-radius:10px} .lv.lvmap .leaflet-popup-content{margin:9px 12px;font-size:13px}
+body.live .dock{bottom:auto;top:calc(var(--ab-h,64px) + 58px)}
+.lv.lvcam .lv-h .fs{border:0;background:none;color:var(--ink-2);cursor:pointer;font:600 13px "Golos Text",sans-serif}
+@media (max-width:1100px){ .lv.lvcam,.lv.lvmap{width:300px} .lv.lvmap{height:220px} }
+@media (max-width:720px){
+  .lv.lvcam{top:auto;right:auto;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);width:calc(50vw - 15px)}
+  .lv.lvmap{left:calc(50vw + 5px);right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);height:148px}
+  .lv.lvcam .lv-h small,.cam-tabs,.lv.lvmap .lg,.lv.lvmap .lv-h small{display:none}
+  .lv-h{padding:8px 10px 6px;font-size:12.5px} .lv-h b{font-size:13px}
+  .cam-v{margin:0 6px 6px;border-radius:10px}
+  body.live .dock{display:none} .numlabs{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1468,7 +1640,7 @@ const STATUS_DOT = {ok:'var(--ok)', warn:'var(--warn)', alarm:'var(--alarm)', of
 const ST = {waterLevel:0.72, waterTemp:4.2, hayTotalDays:40, fenceFault:false, wolf:false, hayDays:18, since:{}, ack:{}};
 MODULES.forEach(m=>{ m.base=m.status; m.baseMetric=m.metric; });
 /* demo starts with only the base module (registry) active; every other module is unlocked from the 3D land, the rail or the Самбар */
-const START_ON=['registry'];
+const START_ON=['registry','water','fence','camera','feed','gps'];
 ST.on={}; START_ON.forEach(id=>ST.on[id]=true);
 const isMod=id=>MODULES.some(m=>m.id===id), isOn=id=>!!ST.on[id];
 MODULES.forEach(m=>{ if(!isOn(m.id)){ m.status='off'; m.metric='Идэвхжүүлээгүй'; } });
@@ -2435,7 +2607,7 @@ function boardLayout(){ const on=BENTO.filter(([id])=>isOn(id)).map(([id])=>id),
   if(soloId){ soloId=''; document.getElementById('gsoloF').removeAttribute('srcdoc'); }
   let add=ggrid.querySelector('.gadd');
   if(off.length){ if(!add){ add=document.createElement('article'); add.className='gadd'; ggrid.appendChild(add); }
-    add.innerHTML=`<h3>Модуль нэмэх</h3><p>Идэвхжүүлсэн модуль бүр энд карт болж нэмэгдэнэ.</p><div class="chips">${off.map(id=>`<button type="button" data-on="${id}">+ ${MODULES.find(m=>m.id===id).name}</button>`).join('')}</div>`; }
+    add.innerHTML=`<h3>Модуль нэмэх</h3><p>Шинэ модулийг дэлгүүрээс сонгоно.</p><button type="button" class="gostore">Дэлгүүр нээх (${off.length})</button><div class="chips">${off.map(id=>`<button type="button" data-on="${id}">+ ${MODULES.find(m=>m.id===id).name}</button>`).join('')}</div>`; }
   else if(add) add.remove();
   const n=on.length+(off.length?1:0), cols=n<=3?n:n===4?2:n<=6?3:4;
   ggrid.classList.toggle('few',!!off.length); ggrid.style.setProperty('--cols',cols); ggrid.style.setProperty('--colsm',Math.min(cols,2)); }
@@ -2807,8 +2979,9 @@ function frame(){
   let gx, gy;
   /* centre the land in the free area: below the app header, right of the rail, above the bottom dock/list */
   const abh=abH(), rw=railW();
-  if(isNarrow()){ const top=abh+12; const bottom = Hh - (selected ? panel.offsetHeight : mlist.offsetHeight) - 6; gx=W/2; gy=(top+bottom)/2; }
-  else { const left=rw, right=W-(selected?376:0), top=abh, bottom=Hh-56; gx=(left+right)/2; gy=(top+bottom)/2+(bottom-top)*0.02; }
+  const LR=(typeof liveRes==='function')?liveRes():{r:0,b:0};
+  if(isNarrow()){ const top=abh+12; const bottom = Hh - Math.max(selected ? panel.offsetHeight : mlist.offsetHeight, LR.b) - 6; gx=W/2; gy=(top+bottom)/2; }
+  else { const left=rw, right=W-Math.max(selected?376:0,LR.r), top=abh, bottom=Hh-Math.max(56,LR.b); gx=(left+right)/2; gy=(top+bottom)/2+(bottom-top)*0.02; }
   cx+=(gx-cx)*k; cy+=(gy-cy)*k;
   const offX=-(cx/W-0.5)*2*halfW/zoom, offY=(cy/Hh-0.5)*2*halfH/zoom; // three scales the window around its own centre, so undo zoom
   camera.left=-halfW+offX; camera.right=halfW+offX; camera.top=halfH+offY; camera.bottom=-halfH+offY; camera.zoom=zoom; camera.updateProjectionMatrix();
@@ -3236,6 +3409,323 @@ function frameEnter(d){ if(REDUCED||!d||!d.body) return;
     let L=0; try{ L=p.getTotalLength(); }catch(_){ return; } if(L<40||L>5000) return; n++;
     p.animate([{strokeDasharray:`${L} ${L}`,strokeDashoffset:L},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],{duration:1100,delay:250+n*30,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'}); }); }
 
+
+/* ===== v5: owned-only modules, store, ranked issue stack ===== */
+const storeEl=document.createElement('section'); storeEl.className='store'; storeEl.id='store'; storeEl.hidden=true; storeEl.setAttribute('aria-label','Модулийн дэлгүүр');
+document.body.appendChild(storeEl);
+const STORE_TONE={drone:['#DCE6EC','#35566A'],gate:['#EFE6D6','#6E5428'],env:['#E2EBDD','#3E6347'],camera:['#E6E2EE','#4F4670'],water:['#DDEAF0','#2E6680'],
+  fence:['#F1E3DC','#7A3E2C'],feed:['#F2EBD2','#6E5A1E'],gps:['#E0EAE4','#33604A'],registry:['#E8E8E2','#4A5A4F']};
+const STORE_WHY={drone:'Бэлчээр, сүргийг агаараас шалгана',gate:'Хаалгыг алсаас нээж хаана',env:'Хашааны хэм, чийгийг хянана',camera:'Чоно, хулгайг шөнө ч илрүүлнэ',
+  water:'Усны түвшин, насосыг удирдана',fence:'Хашааны гүйдэл тасрахад мэдэгдэнэ',feed:'Өвс, тэжээлийн нөөцийг тоолно',gps:'Мал бүрийн байршлыг харуулна',registry:'Малын бүртгэл, удам, вакцин'};
+function renderStore(){ const off=MOD_ORDER.filter(id=>!isOn(id)), on=MOD_ORDER.filter(isOn);
+  storeEl.innerHTML=`<div class="sh"><div><h2>Модулийн дэлгүүр</h2><p>Хэрэгтэйгээ сонгоод идэвхжүүлнэ. Идэвхжүүлсэн модуль цэс болон 3D газар дээр гарч ирнэ.</p></div><button class="sx" data-sx>Хаах</button></div>`+
+    (off.length?`<div class="sgrid">${off.map((id,i)=>{ const m=MODULES.find(x=>x.id===id), t=STORE_TONE[id]||['#EEE','#333'], p=MOD_PLAN[id]||['—','—'];
+      return `<article class="sc" style="--tone:${t[0]};--deep:${t[1]};--i:${i}"><div class="bg">${svgI(id)}</div><div class="ic">${svgI(id)}</div><h3>${m.name}</h3><p>${STORE_WHY[id]||p[1]}</p>
+        <div class="ft"><span class="pr">${p[0]} <small>/ сар</small></span><button data-buy="${id}">Идэвхжүүлэх</button></div></article>`; }).join('')}</div>`
+      :`<p class="sempty">Бүх модуль идэвхтэй байна.</p>`)+
+    `<p class="sown">Таны модулиуд: <b>${on.map(id=>MODULES.find(m=>m.id===id).name).join(', ')}</b></p>`;
+  const c=railEl.querySelector('[data-k="store"] .cnt'); if(c){ c.textContent=off.length; c.hidden=!off.length; } }
+function openStore(){ leaveOverlays(); renderStore(); storeEl.hidden=false; storeEl.scrollTop=0; abTitle.textContent='Дэлгүүр'; abBack.hidden=false; istackVis(); }
+function closeStore(){ if(storeEl.hidden) return; storeEl.hidden=true; railSync(); istackVis(); }
+storeEl.addEventListener('click',e=>{ if(e.target.closest('[data-sx]')){ closeStore(); return; }
+  const b=e.target.closest('[data-buy]'); if(b){ activateModule(b.dataset.buy); } });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!storeEl.hidden) closeStore(); });
+abBack.addEventListener('click',()=>closeStore(),true);
+railEl.insertAdjacentHTML('beforeend',`<button class="ri" data-k="store" aria-label="Модулийн дэлгүүр" data-tip="Дэлгүүр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span class="cnt"></span></button>`);
+railEl.addEventListener('click',e=>{ const b=e.target.closest('.ri'); if(!b) return;
+  if(b.dataset.k==='store'){ e.stopImmediatePropagation(); if(storeEl.hidden) openStore(); else closeStore(); return; }
+  closeStore(); },true);
+ggrid.addEventListener('click',e=>{ if(e.target.closest('.gostore')){ e.stopPropagation(); openStore(); } },true);
+/* activation from the store: close the store before the module page opens */
+{ const _on=moduleOn; moduleOn=function(id){ _on(id); closeStore(); }; }
+
+/* ---- ranked issues ---- */
+const PRI={camera:0,fence:1,water:2,feed:3};
+function rankedIssues(){ return activeAlerts().map(x=>({...x,acked:!!ST.ack[x.m.id]}))
+  .sort((a,b)=>(a.acked-b.acked)||((a.m.status==='alarm'?0:1)-(b.m.status==='alarm'?0:1))||((PRI[a.m.id]??9)-(PRI[b.m.id]??9))); }
+function whenTx(m){ if(m.id==='water'){ const h=waterHours(); return h<1?'1 цагийн дотор':`${fmtDur(h).replace('≈ ','')}ийн дотор`; }
+  if(m.id==='feed') return `${ST.hayDays} хоногийн дотор`; return m.status==='alarm'?'Одоо':'Өнөөдөр'; }
+const ISSUE_ACT={water:['Насос асаах',()=>{ ST.waterLevel=0.9; refresh(); showToast('Насос асаалаа, сав дүүрч байна'); }],
+  fence:['Батад даалгах',()=>{ ST.ack.fence=true; refresh(); showToast('Батад даалгалаа: урд хашааг засна'); }],
+  camera:['Дохио асаах',()=>{ ST.ack.camera=true; refresh(); showToast('Гэрэл, дуут дохио асаалаа'); }],
+  feed:['Өвс захиалах',()=>{ ST.ack.feed=true; refresh(); showToast('Өвсний захиалга илгээгдлээ'); }]};
+function vizSvg(m){ const c=m.status==='alarm'?'#B9281D':'#C98A12';
+  if(m.id==='water'){ const p=Math.max(.04,ST.waterLevel), y=20+80*(1-p);
+    return `<svg viewBox="0 0 120 120"><rect x="30" y="18" width="60" height="84" rx="10" fill="none" stroke="#B8C3BC" stroke-width="3"/><clipPath id="vzw"><rect x="32" y="20" width="56" height="80" rx="8"/></clipPath><rect clip-path="url(#vzw)" x="32" y="${y}" width="56" height="${100-y}" fill="${c}" opacity=".85"/><text x="60" y="${Math.min(y-6,92)}" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3326">${Math.round(ST.waterLevel*100)}%</text><circle cx="98" cy="96" r="7" fill="#fff" stroke="#B8C3BC" stroke-width="2.5"/><circle class="pulse" cx="98" cy="96" r="3" fill="${c}"/></svg>`; }
+  if(m.id==='fence') return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#C9D3CD" stroke-width="5" stroke-dasharray="250 40" transform="rotate(50 60 60)"/><rect x="38" y="44" width="18" height="18" rx="9" fill="none" stroke="#9AA59E" stroke-width="2.5"/><rect x="64" y="40" width="22" height="12" rx="3" fill="none" stroke="#9AA59E" stroke-width="2.5"/><circle cx="60" cy="106" r="8" fill="${c}" opacity=".2"/><circle class="pulse" cx="60" cy="106" r="4.5" fill="${c}"/></svg>`;
+  if(m.id==='camera') return `<svg viewBox="0 0 120 120"><path d="M20 92 L100 40 L100 100 Z" fill="${c}" opacity=".1"/><rect x="10" y="84" width="20" height="14" rx="3" fill="#9AA59E"/>${[[60,92],[70,98],[54,100],[66,86]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#fff" stroke="#9AA59E" stroke-width="2"/>`).join('')}<circle cx="92" cy="56" r="10" fill="${c}" opacity=".2"/><circle class="pulse" cx="92" cy="56" r="5" fill="${c}"/></svg>`;
+  if(m.id==='feed'){ const n=Math.max(1,Math.min(6,Math.ceil(ST.hayDays/3)));
+    return `<svg viewBox="0 0 120 120">${[0,1,2,3,4,5].map(i=>`<rect x="${14+(i%3)*32}" y="${i<3?72:44}" width="28" height="24" rx="5" fill="${i<n?c:'none'}" opacity="${i<n?.75:1}" stroke="${i<n?'none':'#C9D3CD'}" stroke-width="2.5" stroke-dasharray="${i<n?0:'4 4'}"/>`).join('')}<line x1="8" y1="100" x2="112" y2="100" stroke="#9AA59E" stroke-width="2.5"/></svg>`; }
+  return `<svg viewBox="0 0 120 120"><circle class="pulse" cx="60" cy="60" r="8" fill="${c}"/></svg>`; }
+const VIZ_CAP={water:'Усны сав, насос',fence:'Хашааны шугам',camera:'Камер 2, баруун тал',feed:'Өвсний агуулах'};
+const istack=document.createElement('div'); istack.className='istack'; istack.id='istack'; istack.setAttribute('aria-live','polite'); document.body.appendChild(istack);
+let fanned=false, lastTop='';
+function cardHtml(x,i){ const m=x.m, lv=m.status, f=lv==='alarm'?.82:.45, r=11, L=2*Math.PI*r, act=ISSUE_ACT[m.id];
+  return `<article class="ic5 ${lv}${x.acked?' acked':''}" data-id="${m.id}" style="--i:${i}"><div class="body">
+    <div class="when">${x.acked?'Хүлээн авсан · ':''}${whenTx(m)}</div>
+    <h3>${x.a.title}</h3><p class="sub">${x.a.sub}</p>
+    <div class="act">${act&&ROLE==='owner'?`<button class="pri" data-do="${m.id}">${act[0]}</button>`:''}${x.acked?'':`<button data-ack="${m.id}">Хүлээн авлаа</button>`}<button data-more="${m.id}">Дэлгэрэнгүй</button></div></div>
+    <button class="viz" data-more="${m.id}" aria-label="${m.name} дэлгэрэнгүй">${vizSvg(m)}<span>${VIZ_CAP[m.id]||m.name}</span></button></article>`; }
+function renderStack(){ const list=rankedIssues();
+  if(!list.length){ fanned=false; lastTop=''; istack.innerHTML=''; istackVis(); return; }
+  if(list.length<2) fanned=false;
+  const top=list[0], n=list.length-1, more=n?`<button class="more" data-fan>${fanned?'Хураах':`Өөр ${n} асуудал`}</button>`:'';
+  istack.innerHTML=more+`<div class="deck${fanned?' fan':''}">${list.map(cardHtml).join('')}</div>`;
+  if(top.m.id!==lastTop&&!REDUCED){ const c=istack.querySelector('.ic5'); c&&c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.22,.9,.22,1)'}); }
+  lastTop=top.m.id; istackVis(); }
+function istackVis(){ document.body.classList.toggle('v5issue',!!istack.querySelector('.ic5')); istack.hidden=!!(modOpen||!settingsEl.hidden||!profileEl.hidden||!storeEl.hidden||document.body.classList.contains('grid')); }
+istack.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return;
+  if(t.hasAttribute('data-fan')){ fanned=!fanned; renderStack(); return; }
+  if(t.dataset.do){ const a=ISSUE_ACT[t.dataset.do]; a&&a[1](); return; }
+  if(t.dataset.ack){ ST.ack[t.dataset.ack]=true; refresh(); showToast('Хүлээн авлаа. Бусад гишүүдэд мэдэгдлээ'); return; }
+  if(t.dataset.more) openOr(t.dataset.more,t); });
+new MutationObserver(istackVis).observe(document.body,{attributes:true,attributeFilter:['class']});
+new MutationObserver(istackVis).observe(modwrap,{attributes:true,attributeFilter:['class']});
+new MutationObserver(istackVis).observe(settingsEl,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(istackVis).observe(profileEl,{attributes:true,attributeFilter:['hidden']});
+
+/* owned plots are packed into one tidy block (rows centred, no holes), in their usual reading order */
+let landKey='', landAnim=0;
+function landOwned(){ const all=Object.values(tiles), own=all.filter(t=>isOn(t.mod.id)).sort((a,b)=>(a.mod.grid[1]-b.mod.grid[1])||(a.mod.grid[0]-b.mod.grid[0]));
+  pickables.length=0; if(aiBubble) pickables.push(aiBubble.group);
+  all.forEach(t=>{ t.group.visible=isOn(t.mod.id); }); own.forEach(t=>pickables.push(t.group));
+  const key=own.map(t=>t.mod.id).join(); if(key===landKey) return; const first=!landKey; landKey=key;
+  const n=own.length, cols=n<=2?n:n<=4?2:3, rows=Math.ceil(n/cols);
+  own.forEach((t,i)=>{ const r=Math.floor(i/cols), inRow=Math.min(cols,n-r*cols), c=i%cols;
+    t.home={x:(c-(inRow-1)/2)*PITCH, z:(r-(rows-1)/2)*PITCH}; if(first||!t.placed){ t.group.position.x=t.home.x; t.group.position.z=t.home.z; t.placed=true; } });
+  const reg=tiles.registry, bub=()=>{ if(aiBubble&&reg){ aiBubble.group.position.x=reg.group.position.x+1.45; aiBubble.group.position.z=reg.group.position.z+0.05; aiBubble.group.visible=isOn('registry'); } };
+  cancelAnimationFrame(landAnim); if(first||REDUCED){ own.forEach(t=>{ t.group.position.x=t.home.x; t.group.position.z=t.home.z; }); bub(); return; }
+  const t0=performance.now(), from=own.map(t=>({x:t.group.position.x,z:t.group.position.z}));
+  (function step(now){ const k=Math.min(1,(now-t0)/700), e=1-Math.pow(1-k,3);
+    own.forEach((t,i)=>{ t.group.position.x=from[i].x+(t.home.x-from[i].x)*e; t.group.position.z=from[i].z+(t.home.z-from[i].z)*e; }); bub();
+    if(k<1) landAnim=requestAnimationFrame(step); })(t0); }
+{ const _r=refresh; refresh=function(){ _r(); landOwned(); renderStack(); if(!storeEl.hidden) renderStore(); else { const c=railEl.querySelector('[data-k="store"] .cnt'); if(c){ const k=MOD_ORDER.filter(id=>!isOn(id)).length; c.textContent=k; c.hidden=!k; } } }; }
+
+/* ===== v6: home page + land is the dashboard ===== */
+const homeEl=document.createElement('section'); homeEl.className='home'; homeEl.id='home'; homeEl.setAttribute('aria-label','Нүүр');
+homeEl.innerHTML='<div class="hwrap" id="hwrap"></div>'; document.body.appendChild(homeEl);
+let view='home';
+const ARROW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+function homeVis(){ homeEl.hidden=!(view==='home'&&!modOpen&&settingsEl.hidden&&profileEl.hidden&&storeEl.hidden); }
+function goHome(){ view='home'; if(!settingsEl.hidden) closeSettings(); if(!profileEl.hidden) closeProfile(); if(modOpen) backToDash(); closeStore(); homeVis(); railSync(); }
+function goLand(){ view='land'; closeStore(); if(mode!=='main') setMode('main'); homeVis(); railSync(); }
+homeEl.addEventListener('click',e=>{ if(e.target.closest('[data-land]')) goLand(); });
+/* the issue deck lives on the home page, not on the land */
+const hwrap=document.getElementById('hwrap');
+function renderHome(list){ const now=hhmm(new Date()), owned=MODULES.filter(m=>isOn(m.id)).length;
+  let head=hwrap.querySelector('.hhead,.hcalm');
+  if(!list.length){ if(!hwrap.querySelector('.hcalm')) hwrap.innerHTML=`<div class="hcalm"><p class="hk">Өнөөдөр</p><h1>Системд ямар ч асуудал алга</h1><p class="hs"></p><button class="hgo" data-land>Dashboard руу очих ${ARROW}</button></div>`;
+    hwrap.querySelector('.hs').textContent=`${owned} модуль хэвийн ажиллаж байна · ${now}-д шинэчлэгдсэн`; return; }
+  if(!hwrap.querySelector('.hhead')){ hwrap.innerHTML=`<div class="hhead"><div><p class="hk"></p><h1></h1></div><button class="hgo" data-land>Dashboard ${ARROW}</button></div>`; hwrap.appendChild(istack); }
+  hwrap.querySelector('.hhead h1').textContent=list.length===1?'1 асуудал':`${list.length} асуудал`;
+  hwrap.querySelector('.hhead .hk').textContent=`Хамгийн яаралтай нь эхэнд · ${now}`; }
+{ const _rs=renderStack; renderStack=function(){ _rs(); renderHome(rankedIssues()); homeVis(); }; }
+{ const _iv=istackVis; istackVis=function(){ _iv(); istack.hidden=false; homeVis(); }; }
+[document.body,modwrap].forEach(el=>new MutationObserver(homeVis).observe(el,{attributes:true,attributeFilter:['class']}));
+[settingsEl,profileEl,storeEl].forEach(el=>new MutationObserver(homeVis).observe(el,{attributes:true,attributeFilter:['hidden']}));
+/* rail: Нүүр + 3D газар; Самбар is merged into the land */
+railEl.querySelector('.ri[data-k="map"]').insertAdjacentHTML('beforebegin',`<button class="ri" data-k="home" aria-label="Нүүр" data-tip="Нүүр"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></button>`);
+{ const m=railEl.querySelector('.ri[data-k="map"]'); m.dataset.tip='Dashboard'; m.setAttribute('aria-label','Dashboard'); }
+railEl.addEventListener('click',e=>{ const b=e.target.closest('.ri'); if(!b) return;
+  if(b.dataset.k==='home'){ e.stopImmediatePropagation(); goHome(); }
+  else if(b.dataset.k==='map'){ view='land'; homeVis(); }
+  else if(b.dataset.k==='grid'){ e.stopImmediatePropagation(); goLand(); } },true);
+{ const _ra=railActive; railActive=function(){ const k=_ra(); return k==='map'&&view==='home'?'home':k==='grid'?'map':k; }; }
+AB_NAME.home='Нүүр'; AB_NAME.map='Dashboard';
+countsEl.addEventListener('click',e=>{ if(rankedIssues().length){ e.stopPropagation(); goHome(); } },true);
+
+/* land = dashboard: each owned plot carries its key number as a raised 3D figure */
+const MET_POS={water:[0.95,1.25,0.85],fence:[0.95,1.05,0.95],camera:[0.95,1.05,0.95],feed:[-0.55,1.15,0.95],gps:[0.95,0.95,0.95],registry:[-0.2,0.95,1.05],gate:[0.95,1.0,0.95],env:[0.95,1.0,0.95],drone:[0.95,1.0,0.95]};
+function metFor(m){ const i=m.info||{};
+  switch(m.id){ case 'water': return [`${Math.round(ST.waterLevel*100)}%`,'Усны сав'];
+    case 'fence': return [ST.fenceFault?'0 кВ':'8.2 кВ','Хашаа'];
+    case 'camera': return [ST.wolf?'Чоно':'3/3','Камер'];
+    case 'feed': return [`${ST.hayDays} хоног`,'Өвс'];
+    case 'gps': return [(m.metric||'').split(' ')[0]||'—','Хашаанд'];
+    case 'registry': return ['1 284','Толгой мал'];
+    case 'env': return ['−2°','Хашаанд'];
+    case 'drone': return ['96%','Дрон'];
+    case 'gate': return [m.metric||'Хаалттай','Хаалга']; }
+  return [m.metric||'',m.name]; }
+const MET_COL={ok:['#FFFFFF','#1E3326'],warn:['#F7E8C4','#7A5205'],alarm:['#F6DCD6','#8E1E15'],off:['#FFFFFF','#1E3326']};
+function drawMet(t){ const m=t.mod, [big,small]=metFor(m), key=big+'|'+small+'|'+m.status; if(t.met.key===key) return; t.met.key=key;
+  const {cv,ctx}=t.met, W=cv.width, H=cv.height, [face,depth]=MET_COL[m.status]||MET_COL.ok; ctx.clearRect(0,0,W,H);
+  let fs=150; ctx.font=`800 ${fs}px "Golos Text",sans-serif`; while(ctx.measureText(big).width>W-60&&fs>60){ fs-=8; ctx.font=`800 ${fs}px "Golos Text",sans-serif`; }
+  ctx.textAlign='center'; ctx.textBaseline='alphabetic'; const x=W/2, y=200;
+  ctx.fillStyle=depth; for(let d=14;d>0;d--) ctx.fillText(big,x+d*0.55,y+d);               // extruded side
+  ctx.lineJoin='round'; ctx.lineWidth=6; ctx.strokeStyle=depth; ctx.strokeText(big,x,y); ctx.fillStyle=face; ctx.fillText(big,x,y); // face
+  ctx.font='700 60px "Golos Text",sans-serif'; ctx.lineWidth=12; ctx.strokeStyle='rgba(20,32,24,.85)'; ctx.strokeText(small,x,y+78); ctx.fillStyle='#FFFFFF'; ctx.fillText(small,x,y+78);
+  t.met.tex.needsUpdate=true; }
+function makeMet(t){ const cv=document.createElement('canvas'); cv.width=640; cv.height=300; const ctx=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
+  const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false})); spr.scale.set(1.75,0.82,1); spr.renderOrder=20;
+  const p=MET_POS[t.mod.id]||[0.95,1,0.95]; spr.position.set(p[0],p[1],p[2]); t.group.add(spr); t.met={cv,ctx,tex,spr,key:''}; }
+Object.values(tiles).forEach(makeMet);
+function drawMets(){ Object.values(tiles).forEach(t=>{ if(isOn(t.mod.id)) drawMet(t); }); }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ Object.values(tiles).forEach(t=>t.met.key=''); drawMets(); });
+{ const _r=refresh; refresh=function(){ _r(); drawMets(); }; }
+
+/* ===== v7: solid block numerals standing on each plot (replaces the flat sprites) ===== */
+/* glyphs on a 6×10 grid, chamfered like cut wooden block numbers; [outer, ...holes] per part */
+const GL={
+ '0':{w:6,p:[[[1,0],[5,0],[6,1],[6,9],[5,10],[1,10],[0,9],[0,1]],[[2,2],[4,2],[4,8],[2,8]]]},
+ '1':{w:5,p:[[[1,0],[5,0],[5,2],[4,2],[4,10],[2,10],[0.4,8.4],[1.6,7.4],[2,7.8],[2,2],[1,2]]]},
+ '2':{w:6,p:[[[0,0],[6,0],[6,2],[2.6,2],[6,5.4],[6,9],[5,10],[1,10],[0,9],[0,7.5],[2,7.5],[2,8],[4,8],[4,6.2],[0,2.2]]]},
+ '3':{w:6,p:[[[1,0],[5,0],[6,1],[6,4.4],[5.4,5],[6,5.6],[6,9],[5,10],[1,10],[0,9],[0,7.5],[2,7.5],[2,8],[4,8],[4,6],[2,6],[2,4],[4,4],[4,2],[2,2],[2,2.5],[0,2.5],[0,1]]]},
+ '4':{w:6,p:[[[3.6,0],[5.6,0],[5.6,2.4],[6,2.4],[6,4.4],[5.6,4.4],[5.6,10],[3.6,10],[3.6,4.4],[2,4.4],[2,10],[0,10],[0,2.4],[3.6,2.4]]]},
+ '5':{w:6,p:[[[1,0],[5,0],[6,1],[6,5],[5,6],[2,6],[2,8],[6,8],[6,10],[0,10],[0,4],[4,4],[4,2],[2,2],[2,2.5],[0,2.5],[0,1]]]},
+ '6':{w:6,p:[[[1,0],[5,0],[6,1],[6,5],[5,6],[2,6],[2,8],[5.6,8],[5.6,10],[1,10],[0,9],[0,1]],[[2,2],[4,2],[4,4],[2,4]]]},
+ '7':{w:6,p:[[[1.4,0],[3.4,0],[6,8],[6,10],[0,10],[0,8],[4,8]]]},
+ '8':{w:6,p:[[[1,0],[5,0],[6,1],[6,4.4],[5.4,5],[6,5.6],[6,9],[5,10],[1,10],[0,9],[0,5.6],[0.6,5],[0,4.4],[0,1]],[[2,2],[4,2],[4,4],[2,4]],[[2,6],[4,6],[4,8],[2,8]]]},
+ '9':{w:6,p:[[[0.4,0],[5,0],[6,1],[6,9],[5,10],[1,10],[0,9],[0,5],[1,4],[4,4],[4,2],[0.4,2]],[[2,6],[4,6],[4,8],[2,8]]]},
+ '%':{w:7,p:[[[0,7],[2.6,7],[2.6,10],[0,10]],[[4.4,0],[7,0],[7,3],[4.4,3]],[[0.6,0],[2.6,0],[6.4,10],[4.4,10]]]},
+ '/':{w:5,p:[[[0,0],[2,0],[5,10],[3,10]]]},
+ '.':{w:2,p:[[[0,0],[2,0],[2,2],[0,2]]]},
+ '−':{w:4,p:[[[0,4],[4,4],[4,6],[0,6]]]},
+ '°':{w:3.4,p:[[[0,6.6],[3.4,6.6],[3.4,10],[0,10]],[[1.1,7.7],[2.3,7.7],[2.3,8.9],[1.1,8.9]]]},
+ ' ':{w:1.6,p:[]}};
+const GAP=0.9;
+const HOLED='0689°';
+function numShapes(str){ const shapes=[], V=(x0,[a,b])=>new THREE.Vector2(a+x0,b); let x=0;
+  [...str].forEach((ch,i)=>{ const g=GL[ch]; if(!g) return; if(i) x+=GAP; const x0=x;
+    if(HOLED.includes(ch)){ const sh=new THREE.Shape(g.p[0].map(p=>V(x0,p))); g.p.slice(1).forEach(h=>sh.holes.push(new THREE.Path(h.map(p=>V(x0,p))))); shapes.push(sh); }
+    else g.p.forEach(part=>shapes.push(new THREE.Shape(part.map(p=>V(x0,p)))));
+    x+=g.w; });
+  return {shapes,w:x}; }
+/* front face light and slightly self-lit (reads at night too), sides a shade darker, like painted block letters */
+const numMats=(face,side)=>[mat(face,{roughness:0.55,emissive:C(face),emissiveIntensity:0.32}),mat(side,{roughness:0.7})];
+const NUM_MAT={ok:numMats('#F6F2EA','#B9B3A6'),warn:numMats('#F2D08A','#B88A2E'),alarm:numMats('#E98A7D','#A8463A')}; NUM_MAT.off=NUM_MAT.ok;
+/* where each number stands: an open patch of ground on its plot, local coords */
+const NUM_AT={water:[1.0,-0.75],fence:[0.15,0.3],camera:[0.55,0.75],feed:[-0.85,0.95],gps:[1.2,1.2],registry:[0.15,1.0],gate:[0.75,0.75],env:[0.75,0.75],drone:[0.75,0.75]};
+function numFor(m){ switch(m.id){
+  case 'water': return [`${Math.round(ST.waterLevel*100)}%`,'Усны сав'];
+  case 'fence': return [ST.fenceFault?'0':'8.2','кВ · Хашаа'];
+  case 'camera': return [ST.wolf?'1':'3/3',ST.wolf?'чоно · Камер':'Камер'];
+  case 'feed': return [`${ST.hayDays}`,'хоног · Өвс'];
+  case 'gps': return ['','Малын байршил'];  /* the plot already shows where the herd is; no number needed */
+  case 'registry': return ['1284','толгой мал'];
+  case 'env': return ['−2°','Хашааны хэм'];
+  case 'drone': return ['96%','Дрон цэнэг'];
+  case 'gate': return ['',m.metric||'Хаалттай']; }
+  return ['',m.name]; }
+function plaqueTex(text){ const c=document.createElement('canvas'); c.width=512; c.height=112; const x=c.getContext('2d');
+  x.font='700 60px "Golos Text",sans-serif'; const w=Math.min(500,x.measureText(text).width+56);
+  x.fillStyle='rgba(243,239,230,.94)'; const r=22, L=(512-w)/2; x.beginPath(); x.moveTo(L+r,8); x.arcTo(L+w,8,L+w,104,r); x.arcTo(L+w,104,L,104,r); x.arcTo(L,104,L,8,r); x.arcTo(L,8,L+w,8,r); x.fill();
+  x.fillStyle='#1E3326'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,60);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; }
+function buildNum(t){ const m=t.mod, [n,lab]=numFor(m), key=n+'|'+lab+'|'+m.status; if(t.num&&t.num.key===key) return;
+  if(!t.num){ const h=new THREE.Group(); h.rotation.y=Math.PI/4; const at=NUM_AT[m.id]||[0.7,0.7]; h.position.set(at[0],0,at[1]); t.group.add(h);
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,0.33),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,depthTest:false})); pl.rotation.x=-Math.PI/2; pl.position.set(0,0.012,0.4); pl.renderOrder=15; h.add(pl);
+    t.num={h,pl,mesh:null,key:''}; }
+  t.num.key=key;
+  if(t.num.mesh){ t.num.h.remove(t.num.mesh); t.num.mesh.geometry.dispose(); t.num.mesh=null; }
+  if(n){ const {shapes,w}=numShapes(n), sc=Math.min(0.062,1.5/w);
+    const g=new THREE.ExtrudeGeometry(shapes,{depth:2.2,bevelEnabled:true,bevelThickness:0.32,bevelSize:0.32,bevelSegments:1,curveSegments:1});
+    g.translate(-w/2,0.32,-1.1); g.scale(sc,sc,sc);
+    const me=new THREE.Mesh(g,NUM_MAT[m.status]||NUM_MAT.ok); me.castShadow=true; me.receiveShadow=true; t.num.h.add(me); t.num.mesh=me; }
+  if(t.num.pl.material.map) t.num.pl.material.map.dispose(); t.num.pl.material.map=plaqueTex(lab); t.num.pl.material.needsUpdate=true;
+  t.num.pl.position.z=n?0.4:0; }
+Object.values(tiles).forEach(t=>{ if(t.met){ t.met.spr.visible=false; } });
+drawMets=function(){ Object.values(tiles).forEach(t=>{ if(t.met) t.met.spr.visible=false; if(isOn(t.mod.id)) buildNum(t); }); };
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ Object.values(tiles).forEach(t=>{ if(t.num) t.num.key=''; }); drawMets(); });
+
+/* ===== v8: crisp number labels, live camera (right) + live map (bottom) on the land ===== */
+/* numbers + floating UI live on layer 1: the main view sees them, the CCTV feed does not */
+camera.layers.enable(1); ray.layers.enable(1);
+const numLabs=document.createElement('div'); numLabs.className='numlabs'; document.body.appendChild(numLabs);
+{ const _b=buildNum; buildNum=function(t){ const had=t.num&&t.num.key; _b(t); const n=t.num; if(!n) return;
+    n.pl.visible=false; if(n.mesh) n.mesh.layers.set(1);
+    if(!n.lab){ n.lab=document.createElement('span'); numLabs.appendChild(n.lab); }
+    const [, lab]=numFor(t.mod); n.lab.textContent=lab; n.lab.className='numlab '+t.mod.status; }; }
+Object.values(tiles).forEach(t=>{ t.icon.layers.set(1); if(t.num) t.num.key=''; });
+if(aiBubble) aiBubble.group.traverse(o=>o.layers.set(1));
+const _lv=new THREE.Vector3();
+function placeLabs(){ if(!document.body.classList.contains('live')) return;
+  Object.values(tiles).forEach(t=>{ const n=t.num; if(!n||!n.lab) return; const on=t.group.visible&&isOn(t.mod.id); n.lab.style.opacity=on?'1':'0'; if(!on) return;
+    n.pl.getWorldPosition(_lv); _lv.project(camera); n.lab.style.transform=`translate(${((_lv.x+1)/2*innerWidth).toFixed(1)}px,${((1-_lv.y)/2*innerHeight).toFixed(1)}px) translate(-50%,-50%)`; }); }
+
+/* ---- live camera: a second view of the same scene from the camera posts ---- */
+const lcamCard=document.createElement('section'); lcamCard.className='lv lvcam'; lcamCard.setAttribute('aria-label','Шууд камер');
+lcamCard.innerHTML=`<div class="lv-h"><span class="lv-live"><i></i>ШУУД</span><b id="camName">Камер 1</b><small id="camWhere"></small><span class="sp"></span><button class="fs" data-camopen>Нээх ›</button></div>
+  <div class="cam-tabs" role="group" aria-label="Камер сонгох"><button data-cam="0" aria-pressed="true">Камер 1</button><button data-cam="1" aria-pressed="false">Камер 2</button><button data-cam="2" aria-pressed="false">Камер 3</button></div>
+  <div class="cam-v" id="lcamV"><canvas id="lcamCv"></canvas><div class="cam-o"><span class="o-tl" id="camTs"></span><span class="o-tr">REC ●</span><span class="o-bl" id="camRes">1080p · 25fps</span><span class="det">Чоно илэрлээ · 120 м</span></div></div>`;
+document.body.appendChild(lcamCard);
+const LCAMS=[{n:'Камер 1',w:'Хашааны баруун тал',tile:'camera',from:[-0.15,1.7,-0.15],at:[1.5,0.25,1.3],fov:62},
+  {n:'Камер 2',w:'Усны сав',tile:'water',from:[1.7,1.5,1.7],at:[-0.45,0.7,-0.35],fov:50},
+  {n:'Камер 3',w:'Өвөлжөө, ерөнхий',tile:'registry',from:[2.6,3.2,2.6],at:[-1.2,0,-1.2],fov:62}];
+let lcamIx=0, lcamR=null, lcamLast=0;
+const lcamCv=document.getElementById('lcamCv'), lcamV=document.getElementById('lcamV'), lfeedCam=new THREE.PerspectiveCamera(58,16/10,0.05,80);
+try{ lcamR=new THREE.WebGLRenderer({canvas:lcamCv,antialias:true}); lcamR.outputEncoding=THREE.sRGBEncoding; lcamR.shadowMap.enabled=true; lcamR.shadowMap.type=THREE.PCFSoftShadowMap; lcamR.setPixelRatio(Math.min(2,devicePixelRatio)); }catch(_){ lcamR=null; }
+function lcamSel(i){ lcamIx=i; lcamCard.querySelectorAll('[data-cam]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.cam===i)));
+  document.getElementById('camName').textContent=LCAMS[i].n; document.getElementById('camWhere').textContent=LCAMS[i].w; lcamLast=0; }
+lcamCard.addEventListener('click',e=>{ const b=e.target.closest('[data-cam]'); if(b) lcamSel(+b.dataset.cam); if(e.target.closest('[data-camopen]')) openOr(isOn('camera')?'camera':LCAMS[lcamIx].tile,null); });
+lcamSel(0);
+scene.traverse(o=>{ const m=o.material; if(o.isMesh&&m&&m.type==='MeshBasicMaterial'&&m.transparent&&m.depthWrite===false) o.layers.set(1); });
+sky.traverse(o=>o.layers.set(1)); scene.traverse(o=>{ if(o.isSprite) o.layers.set(1); });
+const _a=new THREE.Vector3(), _b2=new THREE.Vector3();
+function lrenderFeed(now){ if(!lcamR||now-lcamLast<110) return; lcamLast=now;
+  const c=LCAMS[lcamIx], t=tiles[c.tile]&&tiles[c.tile].group.visible?tiles[c.tile]:tiles.registry; if(!t) return;
+  const w=lcamCv.clientWidth, h=lcamCv.clientHeight; if(!w||!h) return;
+  if(lcamCv.width!==Math.round(w*lcamR.getPixelRatio())) lcamR.setSize(w,h,false);
+  lfeedCam.aspect=w/h; lfeedCam.fov=c.fov; lfeedCam.updateProjectionMatrix();
+  t.group.localToWorld(_a.set(...c.from)); t.group.localToWorld(_b2.set(...c.at));
+  const sway=Math.sin(now/2600)*0.05; lfeedCam.position.copy(_a); _b2.x+=sway; _b2.z-=sway; lfeedCam.lookAt(_b2);
+  lcamR.setClearColor(document.documentElement.dataset.theme==='dark'?0x0B1220:0xCFDDE2,1);
+  lcamR.render(scene,lfeedCam);
+  lcamV.classList.toggle('ir',document.documentElement.dataset.theme==='dark'); lcamV.classList.toggle('wolf',!!ST.wolf&&lcamIx===0);
+  const d=new Date(); document.getElementById('camTs').textContent=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${hhmm(d)}:${String(d.getSeconds()).padStart(2,'0')}`; }
+
+/* ---- live map: real satellite imagery around the winter camp, collars moving ---- */
+const mapCard=document.createElement('section'); mapCard.className='lv lvmap'; mapCard.setAttribute('aria-label','Малын байршил, газрын зураг');
+mapCard.innerHTML=`<div id="lvMap"></div><div class="lv-h"><span class="lv-live"><i></i>ШУУД</span><b>Малын байршил</b><small id="mapCnt"></small></div><div class="lg" id="mapLg"></div>`;
+document.body.appendChild(mapCard);
+const CAMP=[45.3721,100.5964];  // Жинст, Баянхонгор (жишээ өвөлжөө)
+const HERDS=[{n:'Хонь',c:'#F3EFE6',k:150,o:[0.0010,-0.0060]},{n:'Ямаа',c:'#D9B26A',k:90,o:[-0.0012,-0.0020]},{n:'Үхэр',c:'#A0623E',k:42,o:[0.0008,0.0035]},{n:'Адуу',c:'#5B4636',k:30,o:[-0.0010,0.0075]}];
+const PASTURE=[[0.013,-0.017],[0.016,0.002],[0.010,0.015],[-0.006,0.017],[-0.016,0.008],[-0.015,-0.012],[-0.002,-0.019]].map(([a,b])=>[CAMP[0]+a,CAMP[1]+b]);
+let lmap=null, dots=[], herdC=[], fenceL=null;
+function inPoly(p,poly){ let c=false; for(let i=0,j=poly.length-1;i<poly.length;j=i++){ const [yi,xi]=poly[i],[yj,xj]=poly[j]; if(((yi>p[0])!==(yj>p[0]))&&(p[1]<(xj-xi)*(p[0]-yi)/(yj-yi)+xi)) c=!c; } return c; }
+function initMap(){ if(lmap) return; const el=document.getElementById('lvMap');
+  if(typeof L==='undefined'){ el.innerHTML='<div class="nomap">Газрын зураг ачаалахад интернет хэрэгтэй</div>'; return; }
+  lmap=L.map(el,{zoomControl:false,attributionControl:true,preferCanvas:true,scrollWheelZoom:true}).setView([CAMP[0]-0.002,CAMP[1]-0.001],15);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri, Maxar'}).addTo(lmap);
+  fenceL=L.polygon(PASTURE,{color:'#F2C94C',weight:2,dashArray:'6 5',fillColor:'#F2C94C',fillOpacity:0.06}).addTo(lmap);
+  L.circleMarker(CAMP,{radius:7,color:'#fff',weight:2,fillColor:'#2F6B3F',fillOpacity:1}).addTo(lmap).bindTooltip('Өвөлжөө, хашаа',{direction:'top'});
+  L.circleMarker([CAMP[0]+0.0012,CAMP[1]+0.0022],{radius:5,color:'#fff',weight:2,fillColor:'#3C97CF',fillOpacity:1}).addTo(lmap).bindTooltip('Худаг, усны сав',{direction:'top'});
+  const rnd=()=>Math.random()-0.5;
+  HERDS.forEach((h,hi)=>{ const c={lat:CAMP[0]+h.o[0],lng:CAMP[1]+h.o[1],hl:CAMP[0]+h.o[0],hg:CAMP[1]+h.o[1],vx:rnd()*2e-5,vy:rnd()*2e-5}; herdC.push(c);
+    for(let i=0;i<h.k;i++){ const lat=c.lat+rnd()*0.0011, lng=c.lng+rnd()*0.0018;
+      const mk=L.circleMarker([lat,lng],{radius:hi>=2?4:3,color:'rgba(0,0,0,.55)',weight:1,fillColor:h.c,fillOpacity:1}).addTo(lmap);
+      mk.bindPopup(()=>`<b>${h.n} #${String(1000+hi*300+i)}</b><br>${h.n==='Хонь'||h.n==='Ямаа'?'Хүзүүвч':'GPS хүзүүвч'} · ${hhmm(new Date())}`);
+      dots.push({mk,hi,lat,lng}); } });
+  lmap.fitBounds(L.latLngBounds(dots.map(d=>[d.lat,d.lng])).pad(0.1)); setTimeout(()=>lmap.fitBounds(L.latLngBounds(dots.map(d=>[d.lat,d.lng])).pad(0.1)),120);
+  document.getElementById('mapLg').innerHTML=HERDS.map(h=>`<span><i style="background:${h.c}"></i>${h.n} ${h.k}</span>`).join('');
+  document.getElementById('mapCnt').textContent=`${dots.length}/${dots.length} хашаанд`; }
+function stepMap(){ if(!lmap||!document.body.classList.contains('live')) return;
+  herdC.forEach(c=>{ c.vx+=(Math.random()-0.5)*4e-6+(c.hg-c.lng)*0.01; c.vy+=(Math.random()-0.5)*3e-6+(c.hl-c.lat)*0.01; c.vx*=0.94; c.vy*=0.94;
+    const nl=c.lat+c.vy, ng=c.lng+c.vx; if(inPoly([nl,ng],PASTURE)){ c.lat=nl; c.lng=ng; } else { c.vx*=-1; c.vy*=-1; } });
+  dots.forEach(d=>{ const c=herdC[d.hi]; d.lat+=(c.lat-d.lat)*0.02+(Math.random()-0.5)*6e-5; d.lng+=(c.lng-d.lng)*0.02+(Math.random()-0.5)*8e-5; d.mk.setLatLng([d.lat,d.lng]); });
+  if(fenceL) fenceL.setStyle(ST.fenceFault?{color:'#E0463A',dashArray:null,weight:2.5}:{color:'#F2C94C',dashArray:'6 5',weight:2}); }
+setInterval(stepMap,1000);
+if(typeof L==='undefined'){ const lc=document.createElement('link'); lc.rel='stylesheet'; lc.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(lc);
+  const ls=document.createElement('script'); ls.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; ls.onload=()=>{ if(document.body.classList.contains('live')){ initMap(); lmap&&lmap.invalidateSize(); } }; ls.onerror=()=>initMap(); document.head.appendChild(ls); }
+
+/* ---- show both only on the land view; the land shrinks into the space left over ---- */
+function liveOn(){ return view==='land'&&!modOpen&&settingsEl.hidden&&profileEl.hidden&&storeEl.hidden&&!document.body.classList.contains('grid'); }
+function liveVis(){ const on=liveOn(), was=document.body.classList.contains('live'); if(on===was) return;
+  document.body.classList.toggle('live',on); resize(); if(on) requestAnimationFrame(mapUnderCam); if(on){ initMap(); setTimeout(()=>lmap&&lmap.invalidateSize(),60); } }
+{ const _h=homeVis; homeVis=function(){ _h(); liveVis(); }; }
+function mapUnderCam(){ if(isNarrow()){ mapCard.style.top=''; return; } const r=lcamCard.getBoundingClientRect(); if(r.height){ const t=(r.bottom+12)+'px'; if(mapCard.style.top!==t){ mapCard.style.top=t; lmap&&lmap.invalidateSize(); } } }
+addEventListener('resize',mapUnderCam); setInterval(()=>{ if(document.body.classList.contains('live')) mapUnderCam(); },1500);
+const liveRes=()=>{ if(!document.body.classList.contains('live')) return {r:0,b:0}; if(isNarrow()) return {r:0,b:mapCard.offsetHeight+84+10};
+  return {r:lcamCard.offsetWidth+32, b:0}; };
+{ const _rz=resize; resize=function(){ _rz(); const {r,b}=liveRes(); if(!r&&!b) return; const W=innerWidth,H=innerHeight,top=abH();
+    const f=isNarrow()?Math.max(1,(H-top)/Math.max(160,H-top-b)):Math.max((W-railW())/Math.max(200,W-railW()-r),(H-top-56)/Math.max(160,H-top-b));
+    const g=isNarrow()?Math.min(2.2,f):Math.max(0.8,Math.min(2.2,f)*0.78); camera.userData.halfW*=g; camera.userData.halfH*=g; }; }
+(function liveLoop(now){ if(document.body.classList.contains('live')&&!modOpen){ placeLabs(); lrenderFeed(now); } requestAnimationFrame(liveLoop); })(0);
+
+addEventListener('resize',()=>resize());
+{ const _rh=renderHome; renderHome=function(list){ _rh(list); if(ST.offline&&!list.length){ const h=hwrap.querySelector('.hcalm'); if(h){ h.querySelector('h1').textContent='Холболт тасарсан'; h.querySelector('.hs').textContent=`Starlink-ийн тэжээл, антенн дээрх цасыг шалгана уу. Өгөгдөл ${offAgo()} минутын өмнөх.`; } }
+  else if(!list.length){ const h=hwrap.querySelector('.hcalm h1'); if(h) h.textContent='Системд ямар ч асуудал алга'; } }; }
 
 refresh();
 requestAnimationFrame(frame);
