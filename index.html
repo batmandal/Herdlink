@@ -1479,7 +1479,7 @@ body.live .lv{display:flex}
 .leaflet-container{font-family:"Golos Text",sans-serif}
 .leaflet-control-attribution{font-size:9.5px!important;opacity:.75}
 .lv.lvmap .leaflet-popup-content-wrapper{border-radius:10px} .lv.lvmap .leaflet-popup-content{margin:9px 12px;font-size:13px}
-body.live .dock{bottom:auto;top:calc(var(--ab-h,64px) + 58px)}
+body.live .dock{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .lv.lvcam .lv-h .fs{border:0;background:none;color:var(--ink-2);cursor:pointer;font:600 13px "Golos Text",sans-serif}
 @media (max-width:1100px){ .lv.lvcam,.lv.lvmap{width:300px} .lv.lvmap{height:220px} }
 @media (max-width:720px){
@@ -1490,6 +1490,40 @@ body.live .dock{bottom:auto;top:calc(var(--ab-h,64px) + 58px)}
   .cam-v{margin:0 6px 6px;border-radius:10px}
   body.live .dock{display:none} .numlabs{display:none!important}
 }
+/* ===== v9: Туслах in the right column, highlighted store + assistant, herd donut ===== */
+:root{--hl-bg:#F6E6C3;--hl-ink:#6B4A12;--hl-line:#E5CB93}
+:root[data-theme="dark"]{--hl-bg:#3A2F1C;--hl-ink:#F2CB7E;--hl-line:#5A4825}
+.rail .ri[data-k="store"]{overflow:visible}
+.rail .ri[data-k="store"] .cnt{top:-3px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;font:800 14px/24px "Golos Text",sans-serif;box-shadow:0 0 0 2px var(--rail-surf,#fff)}
+.lv.lvai{right:16px;width:384px;top:calc(var(--ab-h,64px) + 590px);border:0;margin:0;padding:14px 16px;gap:10px;text-align:left;cursor:pointer;
+  background:var(--hl-bg);color:var(--hl-ink);box-shadow:inset 0 0 0 1px var(--hl-line),0 10px 30px rgba(10,20,15,.14);font-family:"Golos Text",sans-serif}
+:root[data-theme="dark"] .lv.lvai{background:var(--hl-bg);box-shadow:inset 0 0 0 1px var(--hl-line),0 10px 30px rgba(0,0,0,.35)}
+.lv.lvai:hover{filter:brightness(.98)} .lv.lvai:focus-visible{outline:3px solid var(--hl-ink);outline-offset:2px}
+.lvai .ai-h{display:flex;align-items:center;gap:10px}
+.lvai .ai-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--hl-ink);color:var(--hl-bg)}
+.lvai .ai-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lvai .ai-h b{font-size:16px;font-weight:800} .lvai .ai-h small{margin-left:auto;font-size:12.5px;font-weight:600;opacity:.85}
+.lvai .ai-n{margin:0;font-size:13.5px;line-height:1.35;color:var(--ink)}
+.lvai .ai-q{display:block;padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.62);color:var(--ink-2);font-size:13.5px}
+:root[data-theme="dark"] .lvai .ai-q{background:rgba(0,0,0,.25)}
+@media (max-width:1100px){ .lv.lvai{width:300px} }
+@media (max-width:720px){ .lv.lvai{top:calc(var(--ab-h,56px) + 10px)!important;right:10px;width:auto;padding:8px 12px} .lvai .ai-n,.lvai .ai-q,.lvai .ai-h small{display:none} .lvai .ai-ic{width:28px;height:28px} }
+.lv.lvlink{cursor:pointer;transition:box-shadow .2s,transform .2s}
+.lv.lvlink:hover{box-shadow:0 0 0 2px var(--rail-act,#1F5A43),0 12px 32px rgba(10,20,15,.18)}
+.lv.lvlink:focus-visible{outline:3px solid var(--rail-act,#1F5A43);outline-offset:2px}
+.lv.lvmap .leaflet-container{cursor:pointer}
+/* ===== v10: issue catalog in the Туршилт panel ===== */
+.demo{min-width:320px;max-height:min(72vh,620px);overflow-y:auto;overscroll-behavior:contain}
+.demo .dg{margin-top:6px;padding:8px 8px 2px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.demo .dg:first-of-type{border-top:0;margin-top:0}
+.demo label{font-size:14px;padding:7px 8px}
+.demo label .lv{flex:none;width:10px;height:10px;border-radius:50%;background:#E0A21B}
+.demo label .lv.alarm{background:#D8342A}
+.demo label span.t{flex:1}
+.demo .ghost{position:sticky;bottom:-10px;background:var(--surface-solid)}
+.ic5 .viz .gi{stroke:#5B6B61}
+/* logo and the HerdLink title sit closer together */
+@media (min-width:721px){ .ab-logo{margin-right:-22px} }
 </style>
 </head>
 <body>
@@ -1738,7 +1772,7 @@ const DETAIL = {
     body: rows([['Төлөв','Идэвхжүүлээгүй'],['Шаардлагатай','Дрон, буух талбай']]),
     action:'Идэвхжүүлэх'}),
   ai:()=>{ const list=activeAlerts();
-    const notes = list.length ? list.map(({m})=>`<div class="note"><b>${m.name}</b>${AI_HINT[m.id]||''}</div>`).join('')
+    const notes = list.length ? list.map(({m,a,iss})=>`<div class="note"><b>${m.name}</b>${iss&&!iss.legacy?(iss.hint||a.sub):(AI_HINT[m.id]||'')}</div>`).join('')
       : `<div class="note"><b>Өнөөдөр</b>Анхаарах зүйл алга. Ус ${Math.round(ST.waterLevel*100)}%, өвс ${ST.hayDays} хоногийн нөөцтэй. Маргаашийн шуурганаас өмнө малаа үдээс өмнө хашаалаарай.</div>`;
     return {lead:'Модулиудын мэдээллийг хооронд нь холбож дүгнэнэ.', body: notes+`<div class="chips"><button>Өвс хэд хоног хүрэх вэ?</button><button>Энэ сард хэдэн мал жин нэмсэн бэ?</button></div>
       <div class="ask"><input type="text" placeholder="Асуулт бичих" aria-label="Туслахаас асуух"></div>`, action:'Туслах нээх', title:'Туслах', status:'ok'}; },
@@ -3487,13 +3521,13 @@ new MutationObserver(istackVis).observe(profileEl,{attributes:true,attributeFilt
 /* owned plots are packed into one tidy block (rows centred, no holes), in their usual reading order */
 let landKey='', landAnim=0;
 function landOwned(){ const all=Object.values(tiles), own=all.filter(t=>isOn(t.mod.id)).sort((a,b)=>(a.mod.grid[1]-b.mod.grid[1])||(a.mod.grid[0]-b.mod.grid[0]));
-  pickables.length=0; if(aiBubble) pickables.push(aiBubble.group);
+  pickables.length=0;
   all.forEach(t=>{ t.group.visible=isOn(t.mod.id); }); own.forEach(t=>pickables.push(t.group));
   const key=own.map(t=>t.mod.id).join(); if(key===landKey) return; const first=!landKey; landKey=key;
   const n=own.length, cols=n<=2?n:n<=4?2:3, rows=Math.ceil(n/cols);
   own.forEach((t,i)=>{ const r=Math.floor(i/cols), inRow=Math.min(cols,n-r*cols), c=i%cols;
     t.home={x:(c-(inRow-1)/2)*PITCH, z:(r-(rows-1)/2)*PITCH}; if(first||!t.placed){ t.group.position.x=t.home.x; t.group.position.z=t.home.z; t.placed=true; } });
-  const reg=tiles.registry, bub=()=>{ if(aiBubble&&reg){ aiBubble.group.position.x=reg.group.position.x+1.45; aiBubble.group.position.z=reg.group.position.z+0.05; aiBubble.group.visible=isOn('registry'); } };
+  const reg=tiles.registry, bub=()=>{ if(aiBubble&&reg){ aiBubble.group.position.x=reg.group.position.x+1.45; aiBubble.group.position.z=reg.group.position.z+0.05; aiBubble.group.visible=false; } };
   cancelAnimationFrame(landAnim); if(first||REDUCED){ own.forEach(t=>{ t.group.position.x=t.home.x; t.group.position.z=t.home.z; }); bub(); return; }
   const t0=performance.now(), from=own.map(t=>({x:t.group.position.x,z:t.group.position.z}));
   (function step(now){ const k=Math.min(1,(now-t0)/700), e=1-Math.pow(1-k,3);
@@ -3603,7 +3637,7 @@ function numFor(m){ switch(m.id){
   case 'camera': return [ST.wolf?'1':'3/3',ST.wolf?'чоно · Камер':'Камер'];
   case 'feed': return [`${ST.hayDays}`,'хоног · Өвс'];
   case 'gps': return ['','Малын байршил'];  /* the plot already shows where the herd is; no number needed */
-  case 'registry': return ['1284','толгой мал'];
+  case 'registry': return ['','толгой мал'];
   case 'env': return ['−2°','Хашааны хэм'];
   case 'drone': return ['96%','Дрон цэнэг'];
   case 'gate': return ['',m.metric||'Хаалттай']; }
@@ -3726,6 +3760,138 @@ const liveRes=()=>{ if(!document.body.classList.contains('live')) return {r:0,b:
 addEventListener('resize',()=>resize());
 { const _rh=renderHome; renderHome=function(list){ _rh(list); if(ST.offline&&!list.length){ const h=hwrap.querySelector('.hcalm'); if(h){ h.querySelector('h1').textContent='Холболт тасарсан'; h.querySelector('.hs').textContent=`Starlink-ийн тэжээл, антенн дээрх цасыг шалгана уу. Өгөгдөл ${offAgo()} минутын өмнөх.`; } }
   else if(!list.length){ const h=hwrap.querySelector('.hcalm h1'); if(h) h.textContent='Системд ямар ч асуудал алга'; } }; }
+
+/* ===== v9: Туслах card at the bottom of the right column ===== */
+const aiCard=document.createElement('button'); aiCard.type='button'; aiCard.className='lv lvai'; aiCard.setAttribute('aria-label','Туслах нээх');
+aiCard.innerHTML=`<span class="ai-h"><span class="ai-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg></span><b>Туслах</b><small id="aiSt"></small></span>
+  <p class="ai-n" id="aiNote"></p><span class="ai-q">Туслахаас асуух…</span>`;
+document.body.appendChild(aiCard);
+aiCard.addEventListener('click',()=>{ if(selected!=='ai') select('ai'); });
+function aiText(){ const n=activeAlerts().length;
+  document.getElementById('aiSt').textContent=n?`${n} зөвлөгөө`:'Хэвийн';
+  document.getElementById('aiNote').textContent=n?'Асуудлуудыг хооронд нь холбож юу хийхийг зөвлөнө.':`Анхаарах зүйл алга. Ус ${Math.round(ST.waterLevel*100)}%, өвс ${ST.hayDays} хоног.`; }
+let mapBaseH=0;
+function aiUnderMap(){ if(!document.body.classList.contains('live')) return;
+  if(isNarrow()){ aiCard.style.top=''; if(mapCard.style.height){ mapCard.style.height=''; lmap&&lmap.invalidateSize(); } return; }
+  mapUnderCam(); const mr=mapCard.getBoundingClientRect(); if(!mr.height) return;
+  if(!mapCard.style.height) mapBaseH=mr.height;
+  const room=innerHeight-16-12-aiCard.offsetHeight-mr.top, h=Math.max(140,Math.min(mapBaseH,room)), hs=h<mapBaseH?h+'px':'';
+  if(mapCard.style.height!==hs){ mapCard.style.height=hs; lmap&&lmap.invalidateSize(); }
+  aiCard.style.top=(mr.top+h+12)+'px'; }
+addEventListener('resize',()=>{ mapCard.style.height=''; aiUnderMap(); }); setInterval(aiUnderMap,1500);
+{ const _lv2=liveVis; liveVis=function(){ _lv2(); requestAnimationFrame(aiUnderMap); }; }
+{ const _r=refresh; refresh=function(){ _r(); aiText(); }; }
+
+/* ===== v9: herd by species: a ring on the ground around the QR tag post ===== */
+const HERD_SP=[['Ямаа',356,'#D9A23A'],['Үхэр',74,'#A0623E'],['Адуу',42,'#4F6FA8'],['Хонь',812,'#3F8F5A']];
+const HERD_TOTAL=HERD_SP.reduce((a,x)=>a+x[1],0);
+const regT=tiles.registry, regTag=regT.content.children[0]; regTag.position.set(-0.25,0,-0.25);
+{ const ring=new THREE.Group(); ring.position.set(-0.25,0.0,-0.25); regT.content.add(ring);
+  const RO=0.86, RI=0.6, small=HERD_TOTAL-HERD_SP[3][1];
+  let a=-Math.PI/4-(small/HERD_TOTAL)*Math.PI;           // the three small herds face the viewer
+  HERD_SP.forEach(([,k,col])=>{ const da=k/HERD_TOTAL*Math.PI*2, g=0.035, a0=a+g, a1=a+da-g; a+=da;
+    const sh=new THREE.Shape(); sh.absarc(0,0,RO,a0,a1,false); sh.absarc(0,0,RI,a1,a0,true);
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:0.09,bevelEnabled:true,bevelThickness:0.02,bevelSize:0.015,bevelSegments:1,curveSegments:24});
+    const m=new THREE.Mesh(geo,mat(col,{roughness:0.6})); m.rotation.x=-Math.PI/2; m.position.y=0.005; m.castShadow=true; m.receiveShadow=true; ring.add(m); }); }
+
+/* ===== v9: the right-hand live camera and map open their module page on click ===== */
+function cardOpens(card,id,skip){ let down=null;
+  card.classList.add('lvlink'); card.setAttribute('role','link'); card.tabIndex=0;
+  card.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
+  const go=()=>{ const m=typeof id==='function'?id():id; if(m) openOr(m,card); };
+  card.addEventListener('click',e=>{ if(skip&&e.target.closest(skip)) return;
+    if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>6) return;   // a drag on the map is not a click
+    go(); });
+  card.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target===card){ e.preventDefault(); go(); } }); }
+cardOpens(lcamCard,()=>isOn('camera')?'camera':LCAMS[lcamIx].tile,'[data-cam],[data-camopen]');
+cardOpens(mapCard,'gps');
+
+/* ===== v10: ranked issue catalog: several red/yellow issues per module, all testable from Туршилт ===== */
+/* w = urgency (higher comes first). legacy entries reuse the original state in ST */
+const ISS=[
+ {id:'camera',mod:'camera',lv:'alarm',w:95,legacy:1,dk:'wolf',t:'Камерт чоно илэрлээ',on:()=>ST.wolf},
+ {id:'c_human',mod:'camera',lv:'alarm',w:92,t:'Шөнө камерт хүн илэрлээ',sub:'Камер 1, хашааны баруун тал, 02:14',act:['Дохио асаах','Гэрэл, дуут дохио асаалаа'],hint:'Хулгайн сэжигтэй. Гэрэл, дуут дохиог асааж, бичлэгийг хадгална уу.'},
+ {id:'c_off',mod:'camera',lv:'alarm',w:75,t:'Камер 3 салсан',sub:'12 минут дүрс ирээгүй, тэжээл, холболтоо шалгана уу',act:['Батад даалгах','Батад даалгалаа: камер 3-ыг шалгана']},
+ {id:'c_lens',mod:'camera',lv:'warn',w:38,t:'Камер 2-ын линз хяруутай',sub:'Дүрс бүдэг, шөнийн илрүүлэлт сул байна'},
+ {id:'c_disk',mod:'camera',lv:'warn',w:30,t:'Камер 1-ийн санах ой дүүрэх дөхлөө',sub:'92% дүүрсэн, 6 цагийн дараа бичлэг зогсоно',act:['Хуучныг устгах','7 хоногоос хуучин бичлэгийг цэвэрлэлээ']},
+ {id:'fence',mod:'fence',lv:'alarm',w:90,legacy:1,dk:'fence',t:'Цахилгаан хашаа тасарлаа',on:()=>ST.fenceFault},
+ {id:'f_short',mod:'fence',lv:'warn',w:55,t:'Хашаанд богино холболт',sub:'Зүүн хэсэгт өвс, цас хүрч хүчдэл 3.1 кВ болж унасан'},
+ {id:'f_lowv',mod:'fence',lv:'warn',w:48,t:'Хүчдэл бага, мал айхгүй',sub:'3.6 кВ байна, хонь ямаанд 4–5 кВ хэрэгтэй'},
+ {id:'f_batt',mod:'fence',lv:'warn',w:42,t:'Энерджайзерын батерей сул',sub:'18% үлдсэн, нарны хавтан цасанд дарагдсан байж магадгүй'},
+ {id:'g_out',mod:'gps',lv:'alarm',w:89,t:'3 үхэр бэлчээрийн хилээс гарлаа',sub:'Хойд хил, өвөлжөөнөөс 2.4 км',act:['Батад даалгах','Батад даалгалаа: үхрийг эргүүлнэ'],hint:'Үхэр хойд хилээр гарсан. Шуурганаас өмнө эргүүлэх хэрэгтэй.'},
+ {id:'g_run',mod:'gps',lv:'alarm',w:86,t:'Сүрэг хэвийн бусаар гүйж байна',sub:'Хонин сүрэг 4 минутад 600 м явсан, чоно эсвэл хулгай байж магадгүй'},
+ {id:'g_still',mod:'gps',lv:'alarm',w:78,t:'Хонь #1147 3 цаг хөдлөөгүй',sub:'Унасан эсвэл өвчтэй байж магадгүй, баруун жалга'},
+ {id:'g_night',mod:'gps',lv:'warn',w:46,t:'Харанхуй болсон, үхэр хашаандаа ороогүй',sub:'74 үхрээс 9 нь гадаа байна'},
+ {id:'g_collar',mod:'gps',lv:'warn',w:40,t:'2 хүзүүвчний дохио алга',sub:'Адуу #A07, #A11, сүүлд 5 цагийн өмнө'},
+ {id:'w_freeze',mod:'water',lv:'alarm',w:88,t:'Усны хоолой хөлдсөн',sub:'Тэвш рүү ус орохгүй байна, гадаа −18°C',act:['Халаагуур асаах','Хоолойн халаагуурыг асаалаа'],hint:'Хоолой хөлдсөн тул мал усгүй үлдэнэ. Халаагуурыг асааж, тэвшийг шалгуулна уу.'},
+ {id:'water',mod:'water',lv:'alarm',w:85,legacy:1,dk:'water',t:'Усны сав хоосорч байна',on:()=>ST.waterLevel*100<TH.wAlarm},
+ {id:'w_pump',mod:'water',lv:'alarm',w:80,t:'Насос ажиллахгүй байна',sub:'Асаахад усны түвшин нэмэгдэхгүй байна, тэжээлээ шалгана уу'},
+ {id:'water',mod:'water',lv:'warn',w:50,legacy:1,dk:'waterw',t:'Ус удахгүй дуусна',on:()=>ST.waterLevel*100>=TH.wAlarm&&ST.waterLevel*100<TH.wWarn},
+ {id:'w_leak',mod:'water',lv:'warn',w:45,t:'Ус хэвийн бусаар хурдан багасч байна',sub:'Сүүлийн 2 цагт 3 дахин их зарцуулсан, гоожиж магадгүй'},
+ {id:'w_heat',mod:'water',lv:'warn',w:35,t:'Савны халаагуур унтарсан',sub:'Усны хэм 1°C хүрч буурч байна',act:['Халаагуур асаах','Савны халаагуурыг асаалаа']},
+ {id:'r_miss',mod:'registry',lv:'alarm',w:84,t:'Тооллогоор 7 мал дутлаа',sub:'Оройн тооллого: 1 284-өөс 1 277 уншигдсан',act:['Хайлт эхлүүлэх','Дутсан малын сүүлийн байршлыг Батад илгээлээ'],hint:'7 мал дутсан. Сүүлийн GPS байршлаар нь хайлт эхлүүлэхийг санал болгож байна.'},
+ {id:'r_stray',mod:'registry',lv:'warn',w:41,t:'Бүртгэлгүй 3 таг уншигдлаа',sub:'Хөрш айлын мал холилдсон байж магадгүй'},
+ {id:'r_vacc',mod:'registry',lv:'warn',w:34,t:'Шүлхийн вакцины хугацаа болсон',sub:'812 хонь, 5 хоногийн дотор хийх',act:['Малын эмчид мэдэгдэх','Д.Ганбаатарт мэдэгдлээ']},
+ {id:'r_tag',mod:'registry',lv:'warn',w:28,t:'12 малын ээмэг уншигдахгүй байна',sub:'Таг унасан эсвэл гэмтсэн байж магадгүй'},
+ {id:'feed',mod:'feed',lv:'alarm',w:70,legacy:1,dk:'hay',t:'Өвс дуусах дөхлөө',on:()=>ST.hayDays<TH.hAlarm},
+ {id:'fd_storm',mod:'feed',lv:'warn',w:44,t:'Шуурганаас болж өвс хүргэлт саатна',sub:'Маргааш 14:00-с зам хаагдах эрсдэлтэй'},
+ {id:'feed',mod:'feed',lv:'warn',w:40,legacy:1,dk:'hayw',t:'Өвсний нөөц багасаж байна',on:()=>ST.hayDays>=TH.hAlarm&&ST.hayDays<TH.hWarn},
+ {id:'fd_spike',mod:'feed',lv:'warn',w:37,t:'Тэжээлийн зарцуулалт огцом өслөө',sub:'Өчигдрөөс 28% их, нөөц 4 хоногоор богиносно'},
+ {id:'d_lost',mod:'drone',lv:'alarm',w:87,t:'Дронтой холбоо тасарлаа',sub:'Сүүлд өвөлжөөнөөс 1.8 км, 34% цэнэгтэй байсан'},
+ {id:'d_wind',mod:'drone',lv:'warn',w:33,t:'Салхи нислэгт тохиромжгүй',sub:'14 м/с, нислэгийг хойшлуулсан'},
+ {id:'gt_open',mod:'gate',lv:'alarm',w:83,t:'Шөнө хаалга онгорхой байна',sub:'Хойд хаалга 40 минут онгорхой',act:['Хаалга хаах','Хойд хаалгыг хаалаа']},
+ {id:'gt_jam',mod:'gate',lv:'warn',w:43,t:'Хаалга гацсан',sub:'Мотор ажиллахгүй, гараар хаана уу'},
+ {id:'e_cold',mod:'env',lv:'alarm',w:82,t:'Хашаанд хэт хүйтэн',sub:'−17°C, хурга, ишигт аюултай'},
+ {id:'e_gas',mod:'env',lv:'warn',w:39,t:'Хашаанд аммиак ихэссэн',sub:'28 ppm, бууц цэвэрлэх хэрэгтэй'},
+ {id:'e_humid',mod:'env',lv:'warn',w:36,t:'Хашааны чийг өндөр',sub:'86%, агааржуулалт хэрэгтэй'}];
+ST.iss={}; ST.issAck={}; ST.issSince={};
+const LV_N={alarm:2,warn:1,ok:0,off:-1};
+const issOn=x=>isOn(x.mod)&&(x.legacy?!!x.on():!!ST.iss[x.id]);
+function legacySub(x){ const h=waterHours();
+  if(x.mod==='water') return x.lv==='alarm'?`Малд ${fmtDur(h)} хүрэх ус үлдлээ, ${untilTx(h)} гэхэд дуусна`:`${untilTx(h)} гэхэд дуусна, одоо ${Math.round(ST.waterLevel*100)}%`;
+  if(x.mod==='fence') return `${FENCE_PLACE}, тэр хэсэгт гүйдэл алга`;
+  if(x.mod==='camera') return 'Камер 2, өвөлжөөний баруун тал, хоньдоос ≈ 120 м';
+  if(x.mod==='feed') return x.lv==='alarm'?`${ST.hayDays} хоногийн өвс үлдлээ, шуурганаас өмнө захиална уу`:`${ST.hayDays} хоногийн өвс үлдлээ`; return ''; }
+/* module status = the worst of its own reading and its active issues */
+{ const _ev=evalModule; evalModule=function(id){ const r=_ev(id); if(r.s==='off') return r;
+    const top=ISS.filter(x=>x.mod===id&&!x.legacy&&issOn(x)).sort((a,b)=>(LV_N[b.lv]-LV_N[a.lv])||(b.w-a.w))[0];
+    return top&&LV_N[top.lv]>LV_N[r.s]?Object.assign({},r,{s:top.lv,m:top.t}):r; }; }
+activeAlerts=function(){ return ISS.filter(issOn).sort((a,b)=>(LV_N[b.lv]-LV_N[a.lv])||(b.w-a.w)).map(x=>{ const m=MODULES.find(q=>q.id===x.mod);
+    const since=x.legacy?ST.since[x.mod]:ST.issSince[x.id];
+    return {m,iss:x,lv:x.lv,a:{title:x.t,sub:x.legacy?legacySub(x):x.sub,time:hhmm(since||new Date())}}; }); };
+const issAcked=x=>x.iss.legacy?!!ST.ack[x.m.id]:!!ST.issAck[x.iss.id];
+rankedIssues=function(){ return activeAlerts().map(x=>({...x,acked:issAcked(x)})).sort((a,b)=>(a.acked-b.acked)||(LV_N[b.lv]-LV_N[a.lv])||(b.iss.w-a.iss.w)); };
+function issViz(x){ const c=x.lv==='alarm'?'#B9281D':'#C98A12';
+  return `<svg viewBox="0 0 120 120"><circle cx="60" cy="62" r="40" fill="${c}" opacity=".1"/><g class="gi" transform="translate(36 38) scale(2)" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${RAIL_ICON[x.m.id]||''}</g><circle cx="94" cy="28" r="10" fill="${c}" opacity=".2"/><circle class="pulse" cx="94" cy="28" r="5" fill="${c}"/></svg>`; }
+cardHtml=function(x,i){ const m=x.m, lv=x.lv, L=x.iss.legacy, key=L?m.id:x.iss.id, act=L?ISSUE_ACT[m.id]:x.iss.act;
+  const when=L?whenTx(Object.assign({},m,{status:lv})):(lv==='alarm'?'Одоо':'Өнөөдөр');
+  return `<article class="ic5 ${lv}${x.acked?' acked':''}" data-id="${m.id}" style="--i:${i}"><div class="body">
+    <div class="when">${x.acked?'Хүлээн авсан · ':''}${when} · ${m.name}</div>
+    <h3>${x.a.title}</h3><p class="sub">${x.a.sub}</p>
+    <div class="act">${act&&ROLE==='owner'?`<button class="pri" data-do="${key}">${act[0]}</button>`:''}${x.acked?'':`<button data-ack="${key}">Хүлээн авлаа</button>`}<button data-more="${m.id}">Дэлгэрэнгүй</button></div></div>
+    <button class="viz" data-more="${m.id}" aria-label="${m.name} дэлгэрэнгүй">${L?vizSvg(Object.assign({},m,{status:lv})):issViz(x)}<span>${L?(VIZ_CAP[m.id]||m.name):m.name}</span></button></article>`; };
+istack.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; const k=t.dataset.do||t.dataset.ack, x=k&&ISS.find(q=>q.id===k&&!q.legacy); if(!x) return;
+  e.stopImmediatePropagation(); ST.issAck[x.id]=true;
+  if(t.dataset.do){ ST.iss[x.id]=false; refresh(); showToast(x.act[1]); } else { refresh(); showToast('Хүлээн авлаа. Бусад гишүүдэд мэдэгдлээ'); } },true);
+/* Туршилт: every module's red and yellow issues, ranked, one switch each */
+function renderDemo(){ const groups=MOD_ORDER.filter(isOn).map(id=>[id,ISS.filter(x=>x.mod===id).sort((a,b)=>(LV_N[b.lv]-LV_N[a.lv])||(b.w-a.w))]).filter(g=>g[1].length);
+  const row=x=>`<label><input type="checkbox" ${x.legacy?`data-k="${x.dk}"`:`data-iss="${x.id}"`}><i class="lv ${x.lv}" aria-label="${x.lv==='alarm'?'Аюул':'Анхааруулга'}"></i><span class="t">${x.t}</span></label>`;
+  demo.innerHTML=`<small>Асуудал үүсгэж dashboard-ийн хариуг харах. Улаан нь аюул, шар нь анхааруулга. Модуль бүрт яаралтай нь эхэнд.</small>`+
+    groups.map(([id,l])=>`<div class="dg">${MODULES.find(m=>m.id===id).name}</div>${l.map(row).join('')}`).join('')+
+    `<div class="dg">Систем</div><label><input type="checkbox" data-k="net"><i class="lv alarm"></i><span class="t">Холболт тасарсан</span></label>`+
+    `<button class="ghost" id="demoReset">Бүгдийг хэвийн болгох</button>`;
+  syncDemo(); }
+syncDemo=function(){ const set=(sel,v)=>{ const el=demo.querySelector(sel); if(el) el.checked=!!v; }, p=ST.waterLevel*100;
+  set('[data-k="water"]',p<TH.wAlarm); set('[data-k="waterw"]',p>=TH.wAlarm&&p<TH.wWarn); set('[data-k="wolf"]',ST.wolf);
+  set('[data-k="hay"]',ST.hayDays<TH.hAlarm); set('[data-k="hayw"]',ST.hayDays>=TH.hAlarm&&ST.hayDays<TH.hWarn); set('[data-k="fence"]',ST.fenceFault); set('[data-k="net"]',ST.offline);
+  ISS.forEach(x=>{ if(!x.legacy) set(`[data-iss="${x.id}"]`,ST.iss[x.id]); }); };
+demo.addEventListener('change',e=>{ const t=e.target, on=t.checked;
+  if(t.dataset.iss){ ST.iss[t.dataset.iss]=on; if(on){ ST.issSince[t.dataset.iss]=new Date(); delete ST.issAck[t.dataset.iss]; } refresh(); return; }
+  if(t.dataset.k==='waterw'){ ST.waterLevel=on?0.25:0.72; refresh(); } if(t.dataset.k==='hayw'){ ST.hayDays=on?6:18; refresh(); } });
+demo.addEventListener('click',e=>{ if(!e.target.closest('#demoReset')) return; clearInterval(pumpT);
+  ST.waterLevel=0.72; ST.wolf=false; ST.hayDays=18; ST.fenceFault=false; ST.offline=false; ST.offSince=0; ST.iss={}; ST.issAck={}; refresh(); });
+demoBtn.addEventListener('click',()=>{ if(!demo.hidden) renderDemo(); });
+renderDemo();
 
 refresh();
 requestAnimationFrame(frame);
