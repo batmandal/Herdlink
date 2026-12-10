@@ -1524,6 +1524,9 @@ body.live .dock{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
 .ic5 .viz .gi{stroke:#5B6B61}
 /* logo and the HerdLink title sit closer together */
 @media (min-width:721px){ .ab-logo{margin-right:-22px} }
+/* calm home state: centred */
+.home .hcalm{text-align:center}
+.home .hcalm h1{margin:0 auto;max-width:16ch}
 </style>
 </head>
 <body>
@@ -1746,15 +1749,15 @@ const DETAIL = {
   fence:()=> ST.fenceFault ? ({lead:'Урд хашааны утас худгийн ард тасарсан. Тэндээс цааш гүйдэл очихгүй байна.',
       body: rows([['Энергизатор','8.2 кВ'],['Тасарсан газар','Урд хашаа, худгийн ард','alarm'],['Гэмтэл гарсан',`Өнөөдөр ${hhmm(ST.since.fence||new Date())}`,'alarm'],['Нийт урт','1.8 км, 9 шон']]), action:'Цахилгаан хашааны хуудас нээх'})
     : ({lead:'Бүх хэсэгт хүчдэл хэвийн.', body: rows([['Энергизатор','8.2 кВ'],['Хамгийн сул цэг','6.9 кВ, 5-р хэсэг'],['Сүүлийн гэмтэл','10-р сарын 12'],['Нийт урт','1.8 км, 9 шон']]), action:'Цахилгаан хашааны хуудас нээх'}),
-  gate:()=>({lead:'Хаалгаар орж гарсан мал бүрийг RFID-аар бүртгэнэ.',
-    body: rows([['Одоо',gateState.open?'Нээлттэй':'Хаалттай'],['Өнөөдөр орсон','146 толгой'],['Өнөөдөр гарсан','151 толгой'],['Сүүлд','Хонь 496 0001 2384, 15:58']]),
+  gate:()=>({lead:'Хаалгыг алсаас нээж хаана. Удаан онгорхой байвал мэдэгдэнэ.',
+    body: rows([['Одоо',gateState.open?'Нээлттэй':'Хаалттай'],['Хаалга','3, бүгд мотортой'],['Сүүлд','Тугалын хашааны хаалга нээгдсэн, 14:30'],['Мэдэгдэх','30 минутаас удаан онгорхой бол']]),
     action:'Хаалганы хуудас нээх'}),
   camera:()=> ST.wolf ? ({lead:'Камер 2 өвөлжөөний баруун талд чоно илрүүллээ. Илрэх үеийн бичлэгийг тусад нь хадгалсан.',
       body: rows([['Илэрсэн','Чоно, 1','alarm'],['Байршил','Камер 2, баруун тал'],['Хоньдоос зай','≈ 120 м','alarm'],['Илэрсэн цаг',hhmm(ST.since.camera||new Date())]]), action:'Шууд дүрс үзэх'})
     : ({lead:'Бүх камер онлайн, тасралтгүй бичиж байна.',
       body: rows([['Камер','3, бүгд онлайн'],['Бичлэг хадгалах','7 хоног'],['Чоно, хүн илрүүлэлт','24 цагт илрээгүй'],['Төллөх шинжтэй','Хонь 1, хашаанд']]), action:'Камерын хуудас нээх'}),
-  registry:()=>({lead:'Эзэмшиж буй төрлүүд л харагдана. RFID, QR, зүс, удмаар хайна.',
-    body: rows([['Нийт','1 284 толгой'],['Хонь','812'],['Ямаа','356'],['Үхэр','74'],['Адуу','42'],['Сүүлд бүртгэсэн','10-р сарын 18']]),
+  registry:()=>({lead:'Эзэмшиж буй төрлүүд л харагдана. RFID, QR, зүс, удмаар хайна. Хашааны RFID уншигчаар тоолно.',
+    body: rows([['Нийт','1 284 толгой'],['Сүүлийн тооллого','07:36, 1 284 / 1 284'],['Хонь','812'],['Ямаа','356'],['Үхэр','74'],['Адуу','42'],['Сүүлд бүртгэсэн','10-р сарын 18']]),
     action:'Малын бүртгэл нээх'}),
   env:()=>({lead:'Хашаан доторх орчин хэвийн. Маргаашийн шуурганаас өмнө саравчны хаалтыг шалгаарай.',
     body: rows([['Хашаан дотор','−2°C'],['Гадна','−6°C'],['Чийгшил','68%'],['Салхи','6 м/с']])+
@@ -2079,7 +2082,7 @@ function buildFence(t){
   };
 }
 
-/* 3. Хаалга: RFID portal over a path, in/out arrows */
+/* 3. Хаалга: motorised gate over a path */
 const gateState={open:false,amt:0};
 function buildGate(t){
   const c=t.content, g=new THREE.Group(); c.add(g);
@@ -2089,7 +2092,7 @@ function buildGate(t){
   const steel=mat('#5A656B',{metalness:0.4,roughness:0.45});
   M(new THREE.BoxGeometry(0.12,1.35,0.12),steel,-0.62,0.675,0,g); M(new THREE.BoxGeometry(0.12,1.35,0.12),steel,0.62,0.675,0,g);
   M(new THREE.BoxGeometry(1.36,0.1,0.14),steel,0,1.35,0,g);
-  const rfidTex=canvasTex(256,96,(x,w,h)=>{ x.fillStyle='#F4F5F2'; x.fillRect(0,0,w,h); x.fillStyle='#1E3326'; x.font='bold 54px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('RFID',w/2-22,h/2+2); x.fillStyle='#2F6B3F'; x.fillRect(w-62,30,36,36); });
+  const rfidTex=canvasTex(256,96,(x,w,h)=>{ x.fillStyle='#F4F5F2'; x.fillRect(0,0,w,h); x.fillStyle='#1E3326'; x.font='bold 38px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText('ХААЛГА',w/2-22,h/2+2); x.fillStyle='#2F6B3F'; x.fillRect(w-62,30,36,36); });
   M(new THREE.BoxGeometry(0.66,0.24,0.08),MAT.white,0,1.17,0,g);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(0.6,0.22),new THREE.MeshBasicMaterial({map:rfidTex})); pl.position.set(0,1.17,0.042); g.add(pl);
   const flashMat=new THREE.MeshStandardMaterial({color:C('#4CC46A'),emissive:C('#4CC46A'),emissiveIntensity:0.3});
@@ -2757,7 +2760,7 @@ function refresh(){
   // a new alarm takes the user straight to its detail
   renderNext(); renderNet();
 }
-const MOD_PLAN={water:['₮19,000','Түвшний мэдрэгч, насосны удирдлага'],fence:['₮25,000','Энергизатор, хүчдэлийн мэдрэгч'],gate:['₮15,000','Хаалганы мотор, RFID уншигч'],
+const MOD_PLAN={water:['₮19,000','Түвшний мэдрэгч, насосны удирдлага'],fence:['₮25,000','Энергизатор, хүчдэлийн мэдрэгч'],gate:['₮15,000','Хаалганы мотор, нээлт хаалтын мэдрэгч'],
   camera:['₮35,000','IP камер'],env:['₮19,000','Хэм, чийг, хийн мэдрэгч'],feed:['₮15,000','Жингийн тавцан, агуулахын мэдрэгч'],drone:['₮29,000','Дрон ба буух талбай'],gps:['₮29,000','GPS хүзүүвч']};
 function modEl(id){ const el=document.querySelector(mode==='grid'?`.pnl[data-id="${id}"]`:`.tag[data-id="${id}"]`); return el&&el.getBoundingClientRect().width?el:null; }
 function activateModule(id){ const m=MODULES.find(x=>x.id===id); if(!m||isOn(id)) return;
@@ -3548,7 +3551,7 @@ homeEl.addEventListener('click',e=>{ if(e.target.closest('[data-land]')) goLand(
 const hwrap=document.getElementById('hwrap');
 function renderHome(list){ const now=hhmm(new Date()), owned=MODULES.filter(m=>isOn(m.id)).length;
   let head=hwrap.querySelector('.hhead,.hcalm');
-  if(!list.length){ if(!hwrap.querySelector('.hcalm')) hwrap.innerHTML=`<div class="hcalm"><p class="hk">Өнөөдөр</p><h1>Системд ямар ч асуудал алга</h1><p class="hs"></p><button class="hgo" data-land>Dashboard руу очих ${ARROW}</button></div>`;
+  if(!list.length){ if(!hwrap.querySelector('.hcalm')) hwrap.innerHTML=`<div class="hcalm"><p class="hk">Өнөөдөр</p><h1>Бүх систем хэвийн ажиллаж байна</h1><p class="hs"></p><button class="hgo" data-land>Хяналтын самбар руу очих ${ARROW}</button></div>`;
     hwrap.querySelector('.hs').textContent=`${owned} модуль хэвийн ажиллаж байна · ${now}-д шинэчлэгдсэн`; return; }
   if(!hwrap.querySelector('.hhead')){ hwrap.innerHTML=`<div class="hhead"><div><p class="hk"></p><h1></h1></div><button class="hgo" data-land>Dashboard ${ARROW}</button></div>`; hwrap.appendChild(istack); }
   hwrap.querySelector('.hhead h1').textContent=list.length===1?'1 асуудал':`${list.length} асуудал`;
@@ -3759,7 +3762,7 @@ const liveRes=()=>{ if(!document.body.classList.contains('live')) return {r:0,b:
 
 addEventListener('resize',()=>resize());
 { const _rh=renderHome; renderHome=function(list){ _rh(list); if(ST.offline&&!list.length){ const h=hwrap.querySelector('.hcalm'); if(h){ h.querySelector('h1').textContent='Холболт тасарсан'; h.querySelector('.hs').textContent=`Starlink-ийн тэжээл, антенн дээрх цасыг шалгана уу. Өгөгдөл ${offAgo()} минутын өмнөх.`; } }
-  else if(!list.length){ const h=hwrap.querySelector('.hcalm h1'); if(h) h.textContent='Системд ямар ч асуудал алга'; } }; }
+  else if(!list.length){ const h=hwrap.querySelector('.hcalm h1'); if(h) h.textContent='Бүх систем хэвийн ажиллаж байна'; } }; }
 
 /* ===== v9: Туслах card at the bottom of the right column ===== */
 const aiCard=document.createElement('button'); aiCard.type='button'; aiCard.className='lv lvai'; aiCard.setAttribute('aria-label','Туслах нээх');
